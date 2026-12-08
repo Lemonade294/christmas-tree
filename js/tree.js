@@ -42,7 +42,7 @@
       this.canvas.style.height = h + 'px';
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       this.cx = w / 2;
-      this.cy = h * 0.57;
+      this.cy = h * 0.64;
       this.treeH = Math.min(h * 0.58, 620);
       this.maxR = this.treeH * 0.36;
       this.fov = Math.max(700, this.treeH * 1.6);
@@ -53,13 +53,13 @@
       const P = [];
       const layers = 20;
 
-      // ① 螺旋树冠：一圈圈，线条粗细随层数与角度平滑波动
+      // ① 螺旋树冠：一圈圈，线条粗细随层数与角度平滑波动（更密更亮）
       for (let layer = 0; layer < layers; layer++) {
         const t = layer / (layers - 1);              // 0 顶 1 底
         const y = -(1 - t) * this.treeH;
         const radius = Math.pow(t, 0.80) * this.maxR;
         const thickness = 0.55 + 0.45 * Math.pow(Math.sin(layer * 0.68 + 0.4), 2);
-        const count = Math.floor(85 + t * 185);
+        const count = Math.floor(120 + t * 240);
         const phase = layer * 0.38;
 
         for (let i = 0; i < count; i++) {
@@ -70,10 +70,10 @@
             x: Math.cos(a) * r,
             y: y + (Math.random() - 0.5) * this.treeH * 0.007,
             z: Math.sin(a) * r,
-            size: (1.1 + Math.random() * 1.5) * thickness * localThick,
+            size: (1.2 + Math.random() * 1.6) * thickness * localThick,
             phase: Math.random() * 6.28,
             speed: 0.5 + Math.random() * 1.6,
-            bright: 0.72 + Math.random() * 0.28,
+            bright: 0.85 + Math.random() * 0.15,
             kind: 'tree'
           });
         }
@@ -99,18 +99,18 @@
         }
       }
 
-      // ③ 顶部心形（心形参数方程）
-      const heartTopY = -this.treeH * 1.06;
-      const hs = this.treeH * 0.078 / 17;
-      for (let i = 0; i < 280; i++) {
-        const t = (i / 280) * Math.PI * 2;
+      // ③ 顶部心形（心形参数方程）—— 放大、空心轮廓清晰
+      const heartTopY = -this.treeH * 1.09;
+      const hs = this.treeH * 0.12 / 17;
+      for (let i = 0; i < 300; i++) {
+        const t = (i / 300) * Math.PI * 2;
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
         P.push({
-          x: hx * hs + (Math.random() - 0.5) * 2.5,
-          y: heartTopY - hy * hs + (Math.random() - 0.5) * 2.5,
-          z: (Math.random() - 0.5) * 6,
-          size: 1.6 + Math.random() * 2.0,
+          x: hx * hs + (Math.random() - 0.5) * 1.6,
+          y: heartTopY - hy * hs + (Math.random() - 0.5) * 1.6,
+          z: (Math.random() - 0.5) * 5,
+          size: 1.5 + Math.random() * 1.6,
           phase: Math.random() * 6.28,
           speed: 0.8 + Math.random() * 1.6,
           bright: 1.0,
@@ -178,10 +178,10 @@
       const ctx = c.getContext('2d');
       const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
       g.addColorStop(0.00, 'rgba(255,255,255,1)');
-      g.addColorStop(0.06, 'rgba(255,245,252,1)');
-      g.addColorStop(0.14, `rgba(${this.color.rgb},1)`);
-      g.addColorStop(0.30, `rgba(${this.color.rgb},0.62)`);
-      g.addColorStop(0.55, `rgba(${this.color.glow},0.16)`);
+      g.addColorStop(0.10, 'rgba(255,250,254,1)');
+      g.addColorStop(0.20, `rgba(${this.color.rgb},1)`);
+      g.addColorStop(0.40, `rgba(${this.color.rgb},0.72)`);
+      g.addColorStop(0.62, `rgba(${this.color.glow},0.22)`);
       g.addColorStop(1.00, `rgba(${this.color.glow},0)`);
       ctx.fillStyle = g;
       ctx.fillRect(0, 0, 64, 64);
@@ -308,20 +308,30 @@
 
         rendered.push({
           sx, sy,
-          size: p.size * scale * (p.kind === 'heart' ? 1.5 : 1),
+          size: p.size * scale,
           alpha: Math.max(0.03, Math.min(1, alpha)),
-          spark: p.kind === 'spark'
+          spark: p.kind === 'spark',
+          heart: p.kind === 'heart'
         });
       }
 
       ctx.globalCompositeOperation = 'lighter';
       for (let i = 0; i < rendered.length; i++) {
         const r = rendered[i];
-        ctx.globalAlpha = Math.min(1, r.alpha * 1.18);
-        // 绘制尺寸大幅缩小 → 锐利而非模糊
-        const s = r.size * 2.5;
         const img = r.spark ? this.sparkSprite : this.sprite;
-        ctx.drawImage(img, r.sx - s / 2, r.sy - s / 2, s, s);
+        if (r.heart) {
+          // 心形：只画锐利核心，不叠柔光晕，避免过曝糊成一团
+          const s = r.size * 2.3;
+          ctx.globalAlpha = Math.min(1, r.alpha * 0.9);
+          ctx.drawImage(img, r.sx - s / 2, r.sy - s / 2, s, s);
+        } else {
+          // 其它粒子：柔光晕 + 锐利核心 → 纯黑背景上更"亮晶晶"
+          const s = r.size * 2.9;
+          ctx.globalAlpha = Math.min(1, r.alpha * 0.32);
+          ctx.drawImage(img, r.sx - s * 1.5 / 2, r.sy - s * 1.5 / 2, s * 1.5, s * 1.5);
+          ctx.globalAlpha = Math.min(1, r.alpha * 1.35);
+          ctx.drawImage(img, r.sx - s / 2, r.sy - s / 2, s, s);
+        }
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';

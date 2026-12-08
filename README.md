@@ -1,7 +1,7 @@
 # 冬日来信 · 一棵会旋转的圣诞树
 
 一棵用粒子写成的粉色圣诞树，白天是代码，夜晚是浪漫。
-参考抖音 @可乐鸡翅 的 Python 圣诞树灵感，用网页重新实现，并加上了礼物、颜色与树洞。
+用网页重新实现，并加上了礼物、颜色与树洞。
 
 ![Merry Christmas](https://img.shields.io/badge/Merry-Christmas-ffb3d9?style=for-the-badge)
 

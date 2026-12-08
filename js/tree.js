@@ -1,5 +1,6 @@
 /* ============================================================
-   粒子圣诞树：3D 螺旋粒子 + 顶部心形 + 拖拽旋转 + 换色
+   粒子圣诞树 v2
+   锐利荧光核心 · 粗细变化的螺旋笔触 · 底部宇宙星云 · 拖拽旋转 · 换色
    ============================================================ */
 
 (function (global) {
@@ -12,24 +13,24 @@
       this.dpr = Math.min(window.devicePixelRatio || 1, 2);
       this.particles = [];
       this.rotationY = 0;
-      this.rotationX = -0.06;
+      this.rotationX = -0.05;
       this.velocityY = 0.0026;
       this.velocityX = 0;
       this.dragging = false;
       this.lastPointer = { x: 0, y: 0 };
       this.color = { hex: '#ffb3d9', rgb: '255,179,217', glow: '255,105,180' };
       this.sprite = null;
+      this.sparkSprite = null;
       this.t = 0;
       this.hasInteracted = false;
 
       this.resize();
       this.build();
-      this.makeSprite();
+      this.makeSprites();
       this.bindEvents();
       this.loop();
     }
 
-    /* ---------- 尺寸 ---------- */
     resize() {
       const w = window.innerWidth;
       const h = window.innerHeight;
@@ -41,110 +42,127 @@
       this.canvas.style.height = h + 'px';
       this.ctx.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
       this.cx = w / 2;
-      this.cy = h * 0.60;
-      this.treeH = Math.min(h * 0.60, 640);
-      this.maxR = this.treeH * 0.33;
+      this.cy = h * 0.57;
+      this.treeH = Math.min(h * 0.58, 620);
+      this.maxR = this.treeH * 0.36;
       this.fov = Math.max(700, this.treeH * 1.6);
     }
 
-    /* ---------- 生成粒子 ---------- */
+    /* ---------- 粒子生成 ---------- */
     build() {
       const P = [];
-      const layers = 17;
+      const layers = 20;
 
-      // 螺旋树冠：每层一圈粒子，逐层收窄并带上移相位，形成螺旋纹路
+      // ① 螺旋树冠：一圈圈，线条粗细随层数与角度平滑波动
       for (let layer = 0; layer < layers; layer++) {
         const t = layer / (layers - 1);              // 0 顶 1 底
-        const y = -(1 - t) * this.treeH;             // 顶部 y=-treeH，底部 y=0
-        const radius = Math.pow(t, 0.78) * this.maxR; // 顶部半径小，底部半径大（正锥）
-        const count = Math.floor(46 + t * 150);
-        const phase = layer * 0.55;
+        const y = -(1 - t) * this.treeH;
+        const radius = Math.pow(t, 0.80) * this.maxR;
+        const thickness = 0.55 + 0.45 * Math.pow(Math.sin(layer * 0.68 + 0.4), 2);
+        const count = Math.floor(85 + t * 185);
+        const phase = layer * 0.38;
 
         for (let i = 0; i < count; i++) {
           const a = (i / count) * Math.PI * 2 + phase;
-          const jitter = (Math.random() - 0.5) * this.maxR * 0.045;
-          const r = Math.max(0, radius + jitter);
+          const localThick = 0.65 + 0.35 * Math.pow(Math.sin(a * 2 + layer), 2);
+          const r = Math.max(0, radius + (Math.random() - 0.5) * this.maxR * 0.018);
           P.push({
             x: Math.cos(a) * r,
-            y: y + (Math.random() - 0.5) * this.treeH * 0.018,
+            y: y + (Math.random() - 0.5) * this.treeH * 0.007,
             z: Math.sin(a) * r,
-            size: 2.2 + Math.random() * 2.6,
-            phase: Math.random() * Math.PI * 2,
-            speed: 0.6 + Math.random() * 1.2,
-            bright: 0.55 + Math.random() * 0.45,
+            size: (1.1 + Math.random() * 1.5) * thickness * localThick,
+            phase: Math.random() * 6.28,
+            speed: 0.5 + Math.random() * 1.6,
+            bright: 0.72 + Math.random() * 0.28,
             kind: 'tree'
           });
         }
       }
 
-      // 螺旋上的“灯串”——更亮的粒子，沿螺旋上升
-      for (let s = 0; s < 3; s++) {
-        for (let i = 0; i < 150; i++) {
-          const t = i / 150;
-          const y = -(1 - t) * this.treeH * 0.98;
-          const radius = Math.pow(t, 0.78) * this.maxR * 1.02;
-          const a = t * Math.PI * 2 * 3.2 + s * (Math.PI * 2 / 3);
+      // ② 两条高亮螺旋灯串：更亮、更锐
+      for (let s = 0; s < 2; s++) {
+        for (let i = 0; i < 300; i++) {
+          const t = i / 300;
+          const y = -(1 - t) * this.treeH * 0.99;
+          const radius = Math.pow(t, 0.80) * this.maxR * 1.015;
+          const a = t * Math.PI * 2 * 4.2 + s * Math.PI;
           P.push({
             x: Math.cos(a) * radius,
             y,
             z: Math.sin(a) * radius,
-            size: 2.6 + Math.random() * 2.2,
+            size: 1.7 + Math.random() * 1.7,
             phase: Math.random() * 6.28,
-            speed: 1.2 + Math.random() * 1.5,
-            bright: 0.9,
+            speed: 1.0 + Math.random() * 1.8,
+            bright: 1.0,
             kind: 'light'
           });
         }
       }
 
-      // 顶部心形（心形参数方程）
-      const heartTopY = -this.treeH * 1.03;
-      const hs = this.treeH * 0.075;
-      for (let i = 0; i < 260; i++) {
-        const t = (i / 260) * Math.PI * 2;
+      // ③ 顶部心形（心形参数方程）
+      const heartTopY = -this.treeH * 1.06;
+      const hs = this.treeH * 0.078 / 17;
+      for (let i = 0; i < 280; i++) {
+        const t = (i / 280) * Math.PI * 2;
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy = 13 * Math.cos(t) - 5 * Math.cos(2 * t) - 2 * Math.cos(3 * t) - Math.cos(4 * t);
-        const scale = hs / 17;
         P.push({
-          x: hx * scale + (Math.random() - 0.5) * 3,
-          y: heartTopY - hy * scale + (Math.random() - 0.5) * 3,
-          z: (Math.random() - 0.5) * 8,
-          size: 2.0 + Math.random() * 2.4,
+          x: hx * hs + (Math.random() - 0.5) * 2.5,
+          y: heartTopY - hy * hs + (Math.random() - 0.5) * 2.5,
+          z: (Math.random() - 0.5) * 6,
+          size: 1.6 + Math.random() * 2.0,
           phase: Math.random() * 6.28,
           speed: 0.8 + Math.random() * 1.6,
-          bright: 0.95,
+          bright: 1.0,
           kind: 'heart'
         });
       }
 
-      // 树干
-      for (let i = 0; i < 90; i++) {
+      // ④ 闪烁星点：散布在树上的"亮晶晶"
+      for (let i = 0; i < 160; i++) {
+        const t = Math.random();
+        const radius = Math.pow(t, 0.8) * this.maxR * 1.02;
         const a = Math.random() * Math.PI * 2;
-        const r = Math.random() * this.maxR * 0.12;
+        P.push({
+          x: Math.cos(a) * radius,
+          y: -(1 - t) * this.treeH,
+          z: Math.sin(a) * radius,
+          size: 2.2 + Math.random() * 2.0,
+          phase: Math.random() * 6.28,
+          speed: 1.4 + Math.random() * 2.0,
+          bright: 1.0,
+          kind: 'spark'
+        });
+      }
+
+      // ⑤ 树干
+      for (let i = 0; i < 60; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const r = Math.random() * this.maxR * 0.10;
         P.push({
           x: Math.cos(a) * r,
-          y: 2 + Math.random() * this.treeH * 0.10,
+          y: 2 + Math.random() * this.treeH * 0.09,
           z: Math.sin(a) * r,
-          size: 1.8 + Math.random() * 2,
+          size: 1.2 + Math.random() * 2,
           phase: Math.random() * 6.28,
           speed: 0.5 + Math.random(),
-          bright: 0.5,
+          bright: 0.55,
           kind: 'trunk'
         });
       }
 
-      // 地面散落的光点
-      for (let i = 0; i < 420; i++) {
+      // ⑥ 底部宇宙星云：范围大幅铺开，中心密、边缘疏
+      for (let i = 0; i < 1150; i++) {
         const a = Math.random() * Math.PI * 2;
-        const r = Math.pow(Math.random(), 0.6) * this.maxR * 1.75;
+        const r = Math.pow(Math.random(), 0.5) * this.maxR * 2.95;
         P.push({
           x: Math.cos(a) * r,
-          y: this.treeH * 0.02 + Math.random() * 6,
+          y: this.treeH * 0.01 + (Math.random() - 0.5) * 16,
           z: Math.sin(a) * r,
-          size: 1 + Math.random() * 2,
+          size: 0.6 + Math.random() * 1.35,
           phase: Math.random() * 6.28,
           speed: 0.4 + Math.random() * 1.4,
-          bright: 0.3 + Math.random() * 0.5,
+          bright: 0.22 + Math.random() * 0.55,
           kind: 'ground'
         });
       }
@@ -152,24 +170,47 @@
       this.particles = P;
     }
 
-    /* ---------- 发光点贴图 ---------- */
-    makeSprite() {
+    /* ---------- 发光贴图：锐利核心 + 快速衰减光晕 ---------- */
+    makeSprites() {
+      // 普通粒子：白亮核心 → 颜色 → 快速淡出
       const c = document.createElement('canvas');
-      c.width = c.height = 48;
+      c.width = c.height = 64;
       const ctx = c.getContext('2d');
-      const g = ctx.createRadialGradient(24, 24, 0, 24, 24, 24);
-      g.addColorStop(0, 'rgba(255,255,255,0.98)');
-      g.addColorStop(0.14, `rgba(${this.color.rgb},0.95)`);
-      g.addColorStop(0.42, `rgba(${this.color.rgb},0.34)`);
-      g.addColorStop(1, `rgba(${this.color.glow},0)`);
+      const g = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      g.addColorStop(0.00, 'rgba(255,255,255,1)');
+      g.addColorStop(0.06, 'rgba(255,245,252,1)');
+      g.addColorStop(0.14, `rgba(${this.color.rgb},1)`);
+      g.addColorStop(0.30, `rgba(${this.color.rgb},0.62)`);
+      g.addColorStop(0.55, `rgba(${this.color.glow},0.16)`);
+      g.addColorStop(1.00, `rgba(${this.color.glow},0)`);
       ctx.fillStyle = g;
-      ctx.fillRect(0, 0, 48, 48);
+      ctx.fillRect(0, 0, 64, 64);
       this.sprite = c;
+
+      // 星点：更锐、更白，十字星芒
+      const s = document.createElement('canvas');
+      s.width = s.height = 64;
+      const sx = s.getContext('2d');
+      const sg = sx.createRadialGradient(32, 32, 0, 32, 32, 32);
+      sg.addColorStop(0.00, 'rgba(255,255,255,1)');
+      sg.addColorStop(0.08, 'rgba(255,255,255,0.95)');
+      sg.addColorStop(0.18, `rgba(${this.color.rgb},0.7)`);
+      sg.addColorStop(0.45, `rgba(${this.color.glow},0.12)`);
+      sg.addColorStop(1.00, `rgba(${this.color.glow},0)`);
+      sx.fillStyle = sg;
+      sx.fillRect(0, 0, 64, 64);
+      sx.strokeStyle = `rgba(255,255,255,0.55)`;
+      sx.lineWidth = 1;
+      sx.beginPath();
+      sx.moveTo(32, 8); sx.lineTo(32, 56);
+      sx.moveTo(8, 32); sx.lineTo(56, 32);
+      sx.stroke();
+      this.sparkSprite = s;
     }
 
     setColor(color) {
       this.color = color;
-      this.makeSprite();
+      this.makeSprites();
     }
 
     /* ---------- 事件 ---------- */
@@ -212,17 +253,31 @@
 
     /* ---------- 渲染 ---------- */
     loop() {
-      this.t += 1;
+      this.t++;
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.w, this.h);
 
       if (!this.dragging) {
         this.rotationY += this.velocityY;
         this.rotationX += this.velocityX;
-        this.velocityY += (0.0026 - this.velocityY) * 0.012; // 回到匀速自转
+        this.velocityY += (0.0026 - this.velocityY) * 0.012;
         this.velocityX *= 0.94;
-        this.rotationX += (-0.06 - this.rotationX) * 0.01;   // 缓慢回正
+        this.rotationX += (-0.05 - this.rotationX) * 0.01;
       }
+
+      // 底部宇宙星云雾（压扁的径向渐变）
+      ctx.save();
+      ctx.translate(this.cx, this.cy + 26);
+      ctx.scale(1, 0.26);
+      const neb = ctx.createRadialGradient(0, 0, 0, 0, 0, this.maxR * 2.7);
+      neb.addColorStop(0, `rgba(${this.color.rgb},0.14)`);
+      neb.addColorStop(0.35, `rgba(${this.color.glow},0.05)`);
+      neb.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = neb;
+      ctx.beginPath();
+      ctx.arc(0, 0, this.maxR * 2.7, 0, 6.283);
+      ctx.fill();
+      ctx.restore();
 
       const cosY = Math.cos(this.rotationY), sinY = Math.sin(this.rotationY);
       const cosX = Math.cos(this.rotationX), sinX = Math.sin(this.rotationX);
@@ -241,30 +296,32 @@
 
         const sx = this.cx + x1 * scale;
         const sy = this.cy + y1 * scale;
-        if (sx < -30 || sx > this.w + 30 || sy < -30 || sy > this.h + 30) continue;
+        if (sx < -40 || sx > this.w + 40 || sy < -40 || sy > this.h + 40) continue;
 
-        const twinkle = 0.72 + 0.28 * Math.sin(this.t * 0.02 * p.speed + p.phase);
-        const depthFade = Math.max(0.35, Math.min(1, 1 - (z2 + this.maxR) / (this.maxR * 3.2)));
+        // 闪烁更明显 → 亮晶晶
+        const twinkle = 0.55 + 0.45 * Math.sin(this.t * 0.025 * p.speed + p.phase);
+        const depthFade = Math.max(0.45, Math.min(1, 1 - (z2 + this.maxR) / (this.maxR * 3.4)));
         let alpha = p.bright * twinkle * depthFade;
         if (p.kind === 'ground') alpha *= 0.55;
         if (p.kind === 'light') alpha = Math.min(1, alpha * 1.25);
+        if (p.kind === 'spark') alpha = Math.min(1, alpha * 1.15);
 
         rendered.push({
           sx, sy,
-          size: p.size * scale * (p.kind === 'heart' ? 1.15 : 1),
-          alpha: Math.max(0.04, Math.min(1, alpha))
+          size: p.size * scale * (p.kind === 'heart' ? 1.5 : 1),
+          alpha: Math.max(0.03, Math.min(1, alpha)),
+          spark: p.kind === 'spark'
         });
       }
 
-      // 远→近
-      rendered.sort((a, b) => b.size - a.size);
       ctx.globalCompositeOperation = 'lighter';
-      const sprite = this.sprite;
       for (let i = 0; i < rendered.length; i++) {
         const r = rendered[i];
-        ctx.globalAlpha = r.alpha;
-        const s = r.size * 3.2;
-        ctx.drawImage(sprite, r.sx - s / 2, r.sy - s / 2, s, s);
+        ctx.globalAlpha = Math.min(1, r.alpha * 1.18);
+        // 绘制尺寸大幅缩小 → 锐利而非模糊
+        const s = r.size * 2.5;
+        const img = r.spark ? this.sparkSprite : this.sprite;
+        ctx.drawImage(img, r.sx - s / 2, r.sy - s / 2, s, s);
       }
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';

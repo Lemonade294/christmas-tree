@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="一棵会旋转的粉色圣诞树 · 四十封冬日来信 · 一个可以写信的树洞">
+<title>冬日来信 · 一棵会旋转的圣诞树</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+  <!-- 星空背景 -->
+  <canvas id="starfield" aria-hidden="true"></canvas>
+  <!-- 飘雪 -->
+  <canvas id="snow" aria-hidden="true"></canvas>
+  <!-- 粒子圣诞树 -->
+  <canvas id="tree" aria-label="一棵旋转的粉色粒子圣诞树"></canvas>
+
+  <!-- 左侧题字 -->
+  <aside class="side-note" aria-hidden="true">
+    <span class="side-note-line"></span>
+    <p>Merry Christmas</p>
+    <p class="side-note-sub">从屏幕到星光，从代码到浪漫</p>
+  </aside>
+
+  <!-- 底部提示 -->
+  <div class="drag-hint" id="dragHint">
+    <span class="drag-hint-icon">☁</span>
+    <span>拖动树 · 让它转起来</span>
+  </div>
+
+  <!-- 右上角菜单 -->
+  <button id="menuToggle" class="menu-toggle" aria-label="打开菜单" aria-expanded="false">
+    <span class="menu-ring"></span>
+    <span class="menu-glyph">✦</span>
+    <span class="menu-label">菜单</span>
+  </button>
+
+  <nav id="menuPanel" class="menu-panel" aria-hidden="true">
+    <div class="menu-heading">
+      <span class="menu-heading-en">A Tree For You</span>
+      <span class="menu-heading-zh">一棵写给你的树</span>
+    </div>
+    <button class="menu-item" data-action="gifts">
+      <span class="menu-item-icon">🎁</span>
+      <span class="menu-item-text"><b>圣诞礼物</b><small>四十封冬日来信</small></span>
+      <span class="menu-item-arrow">→</span>
+    </button>
+    <button class="menu-item" data-action="colors">
+      <span class="menu-item-icon">🎨</span>
+      <span class="menu-item-text"><b>颜色</b><small>给树换一件衣裳</small></span>
+      <span class="menu-item-arrow">→</span>
+    </button>
+    <button class="menu-item" data-action="hole">
+      <span class="menu-item-icon">💌</span>
+      <span class="menu-item-text"><b>树洞</b><small>写下你的心事</small></span>
+      <span class="menu-item-arrow">→</span>
+    </button>
+    <div class="menu-foot">✧ 愿你在这个冬天，被温柔以待 ✧</div>
+  </nav>
+
+  <!-- 礼物橱窗 -->
+  <section id="giftWindow" class="overlay" aria-hidden="true">
+    <div class="window-frame">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">圣诞礼物橱窗</h2>
+          <p class="window-subtitle">四十份礼物，四十封写着句子的信 · 挑一份拆开吧</p>
+        </div>
+        <button class="close-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="window-shelf">
+        <div class="gift-grid" id="giftGrid"></div>
+      </div>
+      <div class="window-footer">每一份礼物里，都藏着一句想对你说的话</div>
+    </div>
+  </section>
+
+  <!-- 信件 -->
+  <section id="letterModal" class="overlay letter-overlay" aria-hidden="true">
+    <div class="letter-wrap">
+      <div class="letter-paper" id="letterPaper">
+        <div class="letter-topline">TO 亲爱的你 <span id="letterIndex">NO.01</span></div>
+        <div class="letter-illustration" id="letterIllustration"></div>
+        <h3 class="letter-title" id="letterTitle"></h3>
+        <div class="letter-body" id="letterBody"></div>
+        <div class="letter-sign">—— 写于这个冬天</div>
+        <div class="wax-seal">❄</div>
+      </div>
+      <button class="letter-close" data-close aria-label="收起信件">收起这封信</button>
+    </div>
+  </section>
+
+  <!-- 颜色面板 -->
+  <section id="colorPanel" class="overlay" aria-hidden="true">
+    <div class="color-frame">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">给树换一件衣裳</h2>
+          <p class="window-subtitle">选一种颜色，整个冬天都跟着温柔起来</p>
+        </div>
+        <button class="close-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="color-grid" id="colorGrid"></div>
+      <div class="color-preview">
+        <span class="color-preview-dot" id="colorPreviewDot"></span>
+        <span id="colorPreviewName">樱花粉 · 默认</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- 树洞 -->
+  <section id="holePanel" class="overlay" aria-hidden="true">
+    <div class="hole-frame">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">树洞 · 把心事折进信封</h2>
+          <p class="window-subtitle">写下想说的话，封进信封，留给下一个打开它的人</p>
+        </div>
+        <button class="close-btn" data-close aria-label="关闭">×</button>
+      </div>
+
+      <div class="hole-tabs">
+        <button class="hole-tab active" data-tab="write">✎ 写一封</button>
+        <button class="hole-tab" data-tab="read">✉ 拆一封 <span id="holeCount" class="hole-count">0</span></button>
+      </div>
+
+      <div class="hole-tab-content active" id="tabWrite">
+        <div class="envelope-scene">
+          <div class="envelope" id="envelopePreview">
+            <div class="envelope-flap"></div>
+            <div class="envelope-paper" id="envelopePaper">在这里写下你的心事…</div>
+            <div class="envelope-seal">✦</div>
+          </div>
+        </div>
+        <textarea id="holeInput" class="hole-input" maxlength="200" placeholder="写点什么吧，关于冬天、关于想念、关于那个还没到来的人…"></textarea>
+        <div class="hole-input-foot">
+          <span id="holeCharCount">0 / 200</span>
+          <button class="seal-btn" id="sealBtn">折好，封进信封 <span>✦</span></button>
+        </div>
+      </div>
+
+      <div class="hole-tab-content" id="tabRead">
+        <div class="letters-wall" id="lettersWall"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 一封被拆开的树洞信 -->
+  <section id="openLetter" class="overlay" aria-hidden="true">
+    <div class="open-letter-wrap">
+      <div class="open-envelope" id="openEnvelope">
+        <div class="open-envelope-back"></div>
+        <div class="open-letter-paper" id="openLetterPaper"></div>
+        <div class="open-envelope-front"></div>
+      </div>
+      <p class="open-letter-hint">来自陌生人的一封冬日来信</p>
+      <button class="letter-close" data-close>放回去</button>
+    </div>
+  </section>
+
+  <div id="toast" class="toast"></div>
+
+  <script src="js/data.js"></script>
+  <script src="js/tree.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>

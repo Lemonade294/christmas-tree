@@ -59,6 +59,11 @@
       <span class="menu-item-text"><b>树洞</b><small>写下你的心事</small></span>
       <span class="menu-item-arrow">→</span>
     </button>
+    <button class="menu-item" data-action="flowers">
+      <span class="menu-item-icon">🌸</span>
+      <span class="menu-item-text"><b>花语</b><small>十朵花，十段旋律</small></span>
+      <span class="menu-item-arrow">→</span>
+    </button>
     <div class="menu-foot">✧ 愿你在这个冬天，被温柔以待 ✧</div>
   </nav>
 
@@ -149,6 +154,26 @@
     </div>
   </section>
 
+  <!-- 花语 -->
+  <section id="flowerPanel" class="overlay" aria-hidden="true">
+    <div class="flower-frame">
+      <div class="window-header">
+        <div>
+          <h2 class="window-title">花语 · 十朵花，十段旋律</h2>
+          <p class="window-subtitle">每一种花都有它的心事，每一种心事都有自己的音乐</p>
+        </div>
+        <button class="close-btn" data-close aria-label="关闭">×</button>
+      </div>
+      <div class="flower-garden" id="flowerGarden"></div>
+      <div class="flower-card" id="flowerCard">
+        <div class="flower-card-empty">
+          <span class="flower-card-empty-icon">🥀</span>
+          <p>点一朵花，听它把花语唱给你听</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <!-- 一封被拆开的树洞信 -->
   <section id="openLetter" class="overlay" aria-hidden="true">
     <div class="open-letter-wrap">
@@ -166,6 +191,7 @@
 
   <script src="js/data.js"></script>
   <script src="js/tree.js"></script>
+  <script src="js/music.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

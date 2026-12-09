@@ -229,9 +229,12 @@
         const dx = x - this.lastPointer.x;
         const dy = y - this.lastPointer.y;
         this.rotationY += dx * 0.006;
-        this.rotationX = Math.max(-0.5, Math.min(0.5, this.rotationX + dy * 0.003));
-        this.velocityY = dx * 0.0009;
-        this.velocityX = dy * 0.0004;
+        // 俯仰也做低通 → 松手前就不会有生硬的顿挫
+        const targetX = Math.max(-0.5, Math.min(0.5, this.rotationX + dy * 0.003));
+        this.rotationX += (targetX - this.rotationX) * 0.5;
+        // 释放速度做平滑（低通），松手后的惯性不再突兀
+        this.velocityY = this.velocityY * 0.6 + dx * 0.0009 * 0.4;
+        this.velocityX = this.velocityX * 0.6 + dy * 0.0004 * 0.4;
         this.lastPointer = { x, y };
       };
       const up = () => { this.dragging = false; };
@@ -251,18 +254,26 @@
       window.addEventListener('resize', () => { this.resize(); this.build(); });
     }
 
-    /* ---------- 渲染 ---------- */
-    loop() {
-      this.t++;
+    /* ---------- 渲染（帧率无关：所有增量按真实时间缩放） ---------- */
+    loop(now) {
+      now = now || performance.now();
+      // dt 归一化到 60fps 的帧数倍率：1 = 恰好 1/60 秒
+      let dt = (now - (this.lastT || now)) / (1000 / 60);
+      if (!isFinite(dt) || dt <= 0) dt = 1;
+      dt = Math.min(dt, 3.5);                 // 掉帧时限制步长，防止旋转跳变
+      this.lastT = now;
+      this.t += dt;
+
       const ctx = this.ctx;
       ctx.clearRect(0, 0, this.w, this.h);
 
       if (!this.dragging) {
-        this.rotationY += this.velocityY;
-        this.rotationX += this.velocityX;
-        this.velocityY += (0.0026 - this.velocityY) * 0.012;
-        this.velocityX *= 0.94;
-        this.rotationX += (-0.05 - this.rotationX) * 0.01;
+        this.rotationY += this.velocityY * dt;
+        this.rotationX += this.velocityX * dt;
+        // 指数平滑按 dt 折算 → 任何刷新率下减速曲线完全一致
+        this.velocityY += (0.0026 - this.velocityY) * (1 - Math.pow(0.988, dt));
+        this.velocityX *= Math.pow(0.94, dt);
+        this.rotationX += (-0.05 - this.rotationX) * (1 - Math.pow(0.99, dt));
       }
 
       // 底部宇宙星云雾（压扁的径向渐变）
@@ -336,7 +347,7 @@
       ctx.globalAlpha = 1;
       ctx.globalCompositeOperation = 'source-over';
 
-      requestAnimationFrame(() => this.loop());
+      requestAnimationFrame((n) => this.loop(n));
     }
   }
 

@@ -865,11 +865,173 @@ canvas {
   .side-note { display: none; }
   .menu-toggle { top: 16px; right: 16px; width: 64px; height: 64px; }
   .menu-panel { top: 90px; right: 16px; width: 250px; }
-  .window-frame, .color-frame, .hole-frame { padding: 24px 18px 20px; }
+  .window-frame, .color-frame, .hole-frame, .flower-frame { padding: 24px 18px 20px; }
   .window-title { font-size: 20px; letter-spacing: 3px; }
   .letter-paper { padding: 36px 28px 44px; }
   .letter-quote { font-size: 14px; }
   .wax-seal { width: 46px; height: 46px; right: 22px; bottom: 20px; }
+}
+
+/* ---------- 花语 ---------- */
+.flower-frame {
+  position: relative;
+  width: min(780px, 96vw);
+  max-height: 90vh;
+  padding: 30px 34px 26px;
+  background: linear-gradient(135deg, rgba(30,24,58,0.95), rgba(14,12,32,0.96));
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  box-shadow: 0 40px 120px rgba(0,0,0,0.7), inset 0 1px 0 rgba(255,255,255,0.05);
+  overflow-y: auto;
+  overflow-x: hidden;
+  transform: translateY(20px) scale(0.98);
+  transition: transform 0.45s cubic-bezier(.2,.8,.2,1);
+}
+.overlay.show .flower-frame { transform: translateY(0) scale(1); }
+.flower-frame::-webkit-scrollbar { width: 6px; }
+.flower-frame::-webkit-scrollbar-thumb { background: rgba(232,201,155,0.3); border-radius: 3px; }
+
+.flower-garden {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 14px 10px;
+  padding: 8px 0 20px;
+}
+@media (max-width: 640px) { .flower-garden { grid-template-columns: repeat(4, 1fr); } }
+
+.flower-item {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 14px 4px 10px;
+  border: 1px solid transparent;
+  border-radius: 14px;
+  background: transparent;
+  color: var(--ink);
+  cursor: pointer;
+  animation: giftIn 0.6s backwards ease-out;
+  transition: all 0.3s ease;
+}
+.flower-item:hover {
+  background: rgba(var(--accent-rgb), 0.08);
+  border-color: rgba(var(--accent-rgb), 0.3);
+  transform: translateY(-4px);
+}
+.flower-icon {
+  font-size: 34px;
+  line-height: 1.2;
+  filter: drop-shadow(0 4px 12px rgba(var(--accent-rgb), 0.35));
+  transition: transform 0.3s ease;
+}
+.flower-item:hover .flower-icon { transform: scale(1.22) rotate(6deg); }
+.flower-name {
+  font-size: 12px;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+.flower-item:hover .flower-name { color: var(--accent); }
+
+/* 播放中的花：摇摆 + 音符标记 */
+.flower-note {
+  position: absolute;
+  top: 6px;
+  right: 10px;
+  font-size: 12px;
+  color: var(--accent);
+  opacity: 0;
+  transform: translateY(4px);
+  transition: all 0.4s ease;
+}
+.flower-item.playing { border-color: rgba(var(--accent-rgb), 0.55); background: rgba(var(--accent-rgb), 0.1); }
+.flower-item.playing .flower-note { opacity: 1; transform: translateY(0); animation: noteFloat 1.6s ease-in-out infinite; }
+.flower-item.playing .flower-icon { animation: flowerSway 2.6s ease-in-out infinite; }
+.flower-item.playing .flower-name { color: var(--accent); }
+@keyframes flowerSway {
+  0%, 100% { transform: rotate(-5deg) scale(1.06); }
+  50%      { transform: rotate(5deg) scale(1.06); }
+}
+@keyframes noteFloat {
+  0%   { opacity: 0; transform: translateY(2px); }
+  40%  { opacity: 1; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+/* 花语卡 */
+.flower-card {
+  border-top: 1px solid rgba(232,201,155,0.16);
+  padding-top: 18px;
+}
+.flower-card-empty {
+  text-align: center;
+  padding: 26px 0;
+  color: var(--ink-soft);
+  font-size: 13px;
+  letter-spacing: 2px;
+}
+.flower-card-empty-icon { font-size: 30px; display: block; margin-bottom: 10px; opacity: 0.7; }
+.flower-card-inner {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  animation: fadeUp 0.45s ease;
+}
+.flower-card-icon {
+  font-size: 44px;
+  flex-shrink: 0;
+  filter: drop-shadow(0 6px 16px rgba(var(--accent-rgb), 0.4));
+}
+.flower-card-text { flex: 1; min-width: 0; }
+.flower-card-name {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 3px;
+  color: var(--ink);
+}
+.flower-card-meaning {
+  display: inline-block;
+  margin-left: 10px;
+  font-size: 13px;
+  letter-spacing: 2px;
+  color: var(--accent);
+}
+.flower-card-words {
+  margin: 8px 0 0;
+  font-size: 14px;
+  line-height: 1.9;
+  letter-spacing: 1px;
+  color: var(--ink-soft);
+}
+.flower-card-mood {
+  margin: 10px 0 0;
+  font-size: 11px;
+  letter-spacing: 2px;
+  color: var(--gold-dim);
+  font-style: italic;
+}
+.flower-stop {
+  flex-shrink: 0;
+  padding: 10px 20px;
+  border: 1px solid var(--border);
+  border-radius: 30px;
+  background: rgba(255,179,217,0.06);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-size: 12px;
+  letter-spacing: 3px;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+.flower-stop:hover {
+  background: rgba(var(--accent-rgb), 0.18);
+  border-color: var(--accent);
+  transform: translateY(-2px);
+}
+@media (max-width: 640px) {
+  .flower-card-inner { flex-wrap: wrap; }
+  .flower-stop { width: 100%; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -153,6 +153,7 @@
       if (action === 'gifts') openOverlay('#giftWindow');
       if (action === 'colors') openOverlay('#colorPanel');
       if (action === 'hole') { renderLettersWall(); openOverlay('#holePanel'); }
+      if (action === 'flowers') { openOverlay('#flowerPanel'); }
     });
   });
 
@@ -320,11 +321,80 @@
     openOverlay('#openLetter');
   }
 
+  /* ---------- 花语 ---------- */
+  function renderFlowers() {
+    const garden = $('#flowerGarden');
+    garden.innerHTML = '';
+    FLOWERS.forEach((f, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'flower-item';
+      btn.dataset.key = f.key;
+      btn.style.animationDelay = (i % 5) * 0.06 + 's';
+      btn.innerHTML = `
+        <span class="flower-note">♪</span>
+        <span class="flower-icon">${f.icon}</span>
+        <span class="flower-name">${f.name}</span>`;
+      btn.addEventListener('click', () => selectFlower(f, btn));
+      garden.appendChild(btn);
+    });
+  }
+
+  function updateFlowerStates() {
+    $$('.flower-item').forEach(el => {
+      const playing = FlowerMusic.isPlaying() && FlowerMusic.isPlaying(el.dataset.key);
+      el.classList.toggle('playing', playing);
+    });
+  }
+
+  function updateFlowerCard(f) {
+    const card = $('#flowerCard');
+    if (!f) {
+      card.innerHTML = `
+        <div class="flower-card-empty">
+          <span class="flower-card-empty-icon">🥀</span>
+          <p>点一朵花，听它把花语唱给你听</p>
+        </div>`;
+      return;
+    }
+    card.innerHTML = `
+      <div class="flower-card-inner">
+        <span class="flower-card-icon">${f.icon}</span>
+        <div class="flower-card-text">
+          <h3 class="flower-card-name">${f.name} <span class="flower-card-meaning">${f.meaning}</span></h3>
+          <p class="flower-card-words">${f.words}</p>
+          <p class="flower-card-mood">♪ ${f.mood} · 正在播放</p>
+        </div>
+        <button class="flower-stop" id="flowerStop">停下旋律</button>
+      </div>`;
+    $('#flowerStop').addEventListener('click', () => {
+      FlowerMusic.stop();
+      updateFlowerStates();
+      updateFlowerCard(null);
+      toast('旋律已停在风里');
+    });
+  }
+
+  function selectFlower(f, btn) {
+    // 再点同一朵花 → 停止
+    if (FlowerMusic.isPlaying(f.key)) {
+      FlowerMusic.stop();
+      updateFlowerStates();
+      updateFlowerCard(null);
+      toast('旋律已停在风里');
+      return;
+    }
+    FlowerMusic.play(f.key);
+    updateFlowerStates();
+    updateFlowerCard(f);
+    toast(`♪ ${f.name} · ${f.mood}`);
+  }
+
   /* ---------- 启动 ---------- */
   initStarfield();
   initSnow();
   renderGifts();
   renderColors();
+  renderFlowers();
   renderLettersWall();
 
   // 首屏轻提示

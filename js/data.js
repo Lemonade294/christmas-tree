@@ -311,3 +311,56 @@ const SEED_LETTERS = [
   { text: '奶奶走了三年了，我还是会想她。愿她在另一个世界，也有暖暖的炉火和说不完的话。', time: '2026.12.04' },
   { text: '愿你所得皆所愿，所遇皆良人，所行皆坦途。', time: '2026.12.03' }
 ];
+
+/* ---------- 花语 · 十朵花，十段旋律 ---------- */
+const FLOWERS = [
+  { key: 'lavender', name: '薰衣草', icon: '🪻',
+    meaning: '等待爱情',
+    words: '在紫色的原野上，等一场命中注定的相遇。',
+    mood: '暮色氛围长音 · 缓缓铺开的宁静' },
+
+  { key: 'daisy', name: '雏菊', icon: '🌼',
+    meaning: '深藏在心底的爱',
+    words: '你爱我吗？爱你。你爱我吗？不爱。花瓣数了又数，答案不敢说出口。',
+    mood: '八音盒 · 心跳一样轻快的旋律' },
+
+  { key: 'rose', name: '玫瑰', icon: '🌹',
+    meaning: '热烈的爱',
+    words: '一朵玫瑰就是一句我爱你，不用翻译，全世界都懂。',
+    mood: '圆舞曲 · 三拍子的浪漫旋转' },
+
+  { key: 'sunflower', name: '向日葵', icon: '🌻',
+    meaning: '沉默的守望',
+    words: '我的眼里只有你。你在哪里，光就在哪里。',
+    mood: '暖阳拨弦 · 田野间温柔的呼吸' },
+
+  { key: 'sakura', name: '樱花', icon: '🌸',
+    meaning: '生命之美，稍纵即逝',
+    words: '花开只在一瞬，可正因如此，才用尽全力地盛开。',
+    mood: '风铃 · 都节音阶的淡淡物哀' },
+
+  { key: 'forgetme', name: '勿忘我', icon: '💙',
+    meaning: '永恒的记忆',
+    words: '请记住我，哪怕隔着山川湖海，哪怕隔着漫长的岁月。',
+    mood: '空灵钟声 · 记忆深处的回响' },
+
+  { key: 'babysbreath', name: '满天星', icon: '✨',
+    meaning: '甘做配角的纯粹',
+    words: '我不做玫瑰，我做拥着你的那片星空。',
+    mood: '星光闪烁 · 银河低声的细语' },
+
+  { key: 'camellia', name: '山茶', icon: '🌺',
+    meaning: '理想的爱',
+    words: '不争不抢，安静盛放，是我理想中爱情的样子。',
+    mood: '竖琴琶音 · 古典诗意的优雅' },
+
+  { key: 'hyacinth', name: '风信子', icon: '💜',
+    meaning: '重生的希望',
+    words: '只要点燃生命之火，便可同享丰盛人生。',
+    mood: '上行渐强琶音 · 层层升腾的力量' },
+
+  { key: 'lilyofvalley', name: '铃兰', icon: '🎐',
+    meaning: '幸福归来',
+    words: '山谷里的小铃铛，摇一摇，幸福就会跟着铃声回家。',
+    mood: '钢片琴舞曲 · 清脆雀跃的脚步' }
+];

@@ -10,7 +10,43 @@
 <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+SC:wght@300;400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/style.css">
 </head>
-<body>
+<body data-time="night">
+
+  <!-- ══════════ 开屏：来自亿万光年外的一封信 ══════════ -->
+  <div id="intro" class="intro">
+    <div class="intro-inner">
+      <p class="intro-eyebrow">✦ &nbsp; A LETTER FROM THE STARS &nbsp; ✦</p>
+      <h1 class="intro-title">来自亿万光年外的一封信</h1>
+      <p class="intro-sub">穿越了整个银河系，它终于抵达了你的屏幕</p>
+      <div class="intro-envelope" id="introEnvelope">
+        <div class="intro-env-body">
+          <div class="intro-env-flap"></div>
+          <div class="intro-env-letter" id="introEnvLetter">
+            <span>Merry Christmas</span>
+          </div>
+          <div class="intro-env-seal">❄</div>
+        </div>
+      </div>
+      <button class="intro-open" id="introOpen">拆 开 这 封 信 <span>✦</span></button>
+      <p class="intro-hint">点一下，让星光汇聚成树</p>
+    </div>
+  </div>
+
+  <!-- ══════════ 专属链接：锁住的信封 ══════════ -->
+  <div id="giftEnvelope" class="gift-envelope" aria-hidden="true">
+    <div class="ge-inner">
+      <p class="ge-eyebrow">有人托银河系，带了一封信给你</p>
+      <div class="ge-envelope" id="geEnvelope">
+        <div class="ge-env-body">
+          <div class="ge-env-flap"></div>
+          <div class="ge-env-letter" id="geEnvLetter"></div>
+          <div class="ge-env-seal"><span id="geSealName">✦</span></div>
+        </div>
+      </div>
+      <p class="ge-name-hint">火漆上刻着 <b id="geNameLabel">你</b> 的名字</p>
+      <button class="intro-open" id="geOpen">拆 开 它 <span>✦</span></button>
+    </div>
+  </div>
 
   <!-- 星空背景 -->
   <canvas id="starfield" aria-hidden="true"></canvas>
@@ -31,6 +67,12 @@
     <span class="drag-hint-icon">☁</span>
     <span>拖动树 · 让它转起来</span>
   </div>
+
+  <!-- 许愿提示 -->
+  <div class="wish-hint" id="wishHint">长按爱心 · 许个愿</div>
+
+  <!-- 情绪回信：飘落的发光叶子 -->
+  <div id="leafLayer" class="leaf-layer" aria-hidden="true"></div>
 
   <!-- 右上角菜单 -->
   <button id="menuToggle" class="menu-toggle" aria-label="打开菜单" aria-expanded="false">
@@ -93,9 +135,24 @@
         <h3 class="letter-title" id="letterTitle"></h3>
         <div class="letter-body" id="letterBody"></div>
         <div class="letter-sign">—— 写于这个冬天</div>
-        <div class="wax-seal">❄</div>
+        <div class="wax-seal" id="letterSeal">❄</div>
       </div>
-      <button class="letter-close" data-close aria-label="收起信件">收起这封信</button>
+      <div class="letter-actions">
+        <button class="letter-close" data-close aria-label="收起信件">收起这封信</button>
+        <button class="letter-share" id="letterShare">✦ 生成贺卡 · 分享</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 贺卡预览 -->
+  <section id="posterModal" class="overlay letter-overlay" aria-hidden="true">
+    <div class="poster-wrap">
+      <p class="poster-caption">你的贺卡已生成 · 长按图片或点击保存</p>
+      <img id="posterImage" class="poster-image" alt="生成的贺卡海报" />
+      <div class="poster-actions">
+        <button class="letter-close" data-close>关闭</button>
+        <button class="letter-share" id="posterDownload">↓ 保存贺卡</button>
+      </div>
     </div>
   </section>
 
@@ -142,6 +199,10 @@
           </div>
         </div>
         <textarea id="holeInput" class="hole-input" maxlength="200" placeholder="写点什么吧，关于冬天、关于想念、关于那个还没到来的人…"></textarea>
+        <div class="gift-link-row">
+          <input id="giftFriendName" class="gift-friend-input" maxlength="12" placeholder="写给他/她的名字（生成专属链接用）" />
+          <button class="gift-link-btn" id="giftLinkBtn">🔗 生成专属链接</button>
+        </div>
         <div class="hole-input-foot">
           <span id="holeCharCount">0 / 200</span>
           <button class="seal-btn" id="sealBtn">折好，封进信封 <span>✦</span></button>
@@ -190,8 +251,10 @@
   <div id="toast" class="toast"></div>
 
   <script src="js/data.js"></script>
+  <script src="js/sfx.js"></script>
   <script src="js/tree.js"></script>
   <script src="js/music.js"></script>
+  <script src="js/poster.js"></script>
   <script src="js/app.js"></script>
 </body>
 </html>

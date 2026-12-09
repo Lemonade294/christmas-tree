@@ -182,8 +182,14 @@
     });
   }
 
-  /* ---------- 信件 ---------- */
+  /* ---------- 信件（打字机逐字浮现） ---------- */
+  let typeTimer = null;
+  let currentGift = null;
+  let currentGiftIndex = 0;
+
   function showLetter(gift, index) {
+    currentGift = gift;
+    currentGiftIndex = index;
     const art = ART[gift.art] || ART.default;
     $('#letterIllustration').innerHTML = art;
     $('#letterIndex').textContent = 'NO.' + String(index + 1).padStart(2, '0');
@@ -194,14 +200,73 @@
       { q: gift.lit[0],  from: gift.lit[1] },
       { q: gift.net[0],  from: gift.net[1] }
     ];
-    $('#letterBody').innerHTML = lines.map(l => `
+    const body = $('#letterBody');
+    // 先建结构，文字留空
+    body.innerHTML = lines.map(l => `
       <div class="letter-line">
-        <span class="letter-quote">${l.q}</span>
-        <span class="letter-source">—— ${l.from}</span>
+        <span class="letter-quote" data-text="${l.q.replace(/"/g, '&quot;')}"></span>
+        <span class="letter-source" data-text="—— ${l.from.replace(/"/g, '&quot;')}"></span>
       </div>`).join('');
 
     openOverlay('#letterModal');
+
+    // 打字机：按行逐字
+    clearInterval(typeTimer);
+    const quotes = Array.from(body.querySelectorAll('[data-text]'));
+    let li = 0, ci = 0;
+    quotes.forEach(el => el.textContent = '');
+    typeTimer = setInterval(() => {
+      if (li >= quotes.length) { clearInterval(typeTimer); return; }
+      const el = quotes[li];
+      const full = el.dataset.text;
+      if (ci < full.length) {
+        el.textContent += full[ci];
+        ci++;
+        if (globalThis.SFX && ci % 2 === 0) SFX.tick();
+      } else {
+        li++; ci = 0;
+      }
+    }, 42);
   }
+
+  /* ---------- 一键生成贺卡 ---------- */
+  async function sharePoster() {
+    if (!currentGift || !globalThis.Poster) return;
+    const btn = $('#letterShare');
+    btn.disabled = true;
+    btn.textContent = '✦ 正在绘制…';
+    toast('正在把这片星光装进贺卡…');
+    try {
+      const art = ART[currentGift.art] || ART.default;
+      const accent = getComputedStyle(document.documentElement).getPropertyValue('--accent').trim() || '#ffb3d9';
+      const canvas = await Poster.generate({
+        gift: currentGift,
+        illustrationSVG: art,
+        treeCanvas: $('#tree'),
+        accent
+      });
+      $('#posterImage').src = canvas.toDataURL('image/png');
+      openOverlay('#posterModal');
+      if (globalThis.SFX) SFX.wish();
+    } catch (e) {
+      toast('贺卡生成失败，请重试');
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '✦ 生成贺卡 · 分享';
+    }
+  }
+  $('#letterShare').addEventListener('click', sharePoster);
+  $('#posterDownload').addEventListener('click', () => {
+    const img = $('#posterImage');
+    if (!img.src) return;
+    const link = document.createElement('a');
+    link.download = '冬日来信-贺卡.png';
+    link.href = img.src;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    toast('贺卡已保存 ✦');
+  });
 
   /* ---------- 颜色 ---------- */
   const tree = new ParticleTree($('#tree'));
@@ -225,6 +290,7 @@
         $('#colorPreviewDot').style.background = c.hex;
         $('#colorPreviewDot').style.boxShadow = `0 0 12px ${c.hex}`;
         $('#colorPreviewName').textContent = c.name + (i === 0 ? ' · 默认' : '');
+        if (globalThis.SFX) SFX.colorSlide();
         toast(`树已换上「${c.name}」`);
       });
       grid.appendChild(btn);
@@ -265,6 +331,7 @@
   $('#sealBtn').addEventListener('click', () => {
     const text = holeInput.value.trim();
     if (!text) { toast('先写点什么，再封进信封吧'); holeInput.focus(); return; }
+    if (globalThis.SFX) { SFX.paper(); setTimeout(() => SFX.stamp(), 420); }
     const now = new Date();
     const time = `${now.getFullYear()}.${String(now.getMonth() + 1).padStart(2, '0')}.${String(now.getDate()).padStart(2, '0')}`;
     letters.push({ id: 'me-' + Date.now(), text, time });
@@ -278,8 +345,43 @@
       envelope.classList.remove('sealed');
       switchTab('read');
       renderLettersWall();
+      // 情绪回信：树听懂了，落下一片发光的叶子
+      setTimeout(() => dropReplyLeaf(), 500);
     }, 1100);
   });
+
+  /* ---------- 情绪回信：发光的叶子 ---------- */
+  const REPLIES = [
+    '你的心事，树听到了。\n今晚风很轻，愿你睡个好觉。',
+    '树把你的话藏进了年轮里。\n慢慢来，好东西都在路上。',
+    '别担心，银河系都听见了。\n愿你今晚的梦，是甜的。',
+    '这棵树上，又多了一个懂你的人。\n先好好休息吧。'
+  ];
+  function dropReplyLeaf() {
+    const layer = $('#leafLayer');
+    const leaf = document.createElement('div');
+    leaf.className = 'reply-leaf';
+    const msg = REPLIES[Math.floor(Math.random() * REPLIES.length)];
+    leaf.innerHTML = `
+      <svg class="reply-leaf-svg" viewBox="0 0 120 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="leafGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fff2f8"/>
+            <stop offset="55%" stop-color="#ffd6e8"/>
+            <stop offset="100%" stop-color="#ff9ec8"/>
+          </linearGradient>
+        </defs>
+        <path d="M60 8 C 20 40, 8 95, 60 172 C 112 95, 100 40, 60 8 Z" fill="url(#leafGrad)" stroke="#ff8dc0" stroke-width="1.5"/>
+        <path d="M60 18 L60 160" stroke="#e86a9f" stroke-width="1.2" opacity="0.6"/>
+        <path d="M60 55 L38 45 M60 80 L84 70 M60 105 L40 96 M60 130 L82 120" stroke="#e86a9f" stroke-width="1" opacity="0.5"/>
+      </svg>
+      <div class="reply-leaf-text">${msg.replace(/\n/g, '<br>')}</div>`;
+    layer.appendChild(leaf);
+    if (globalThis.SFX) SFX.leaf();
+    // 触发动画
+    requestAnimationFrame(() => leaf.classList.add('falling'));
+    setTimeout(() => leaf.remove(), 6000);
+  }
 
   $$('.hole-tab').forEach(tab => {
     tab.addEventListener('click', () => switchTab(tab.dataset.tab));
@@ -389,6 +491,157 @@
     toast(`♪ ${f.name} · ${f.mood}`);
   }
 
+  /* ---------- 时间感知环境光 ---------- */
+  function applyTimeAmbient() {
+    const h = new Date().getHours();
+    let period, ambient;
+    if (h >= 5 && h < 9) {        // 清晨：清透晨光粉
+      period = 'morning';
+      ambient = { rgb: '255,205,220', strength: 0.16 };
+    } else if (h >= 9 && h < 17) { // 白天：中性暖粉
+      period = 'day';
+      ambient = { rgb: '255,222,235', strength: 0.09 };
+    } else if (h >= 17 && h < 21) {// 黄昏：暖金
+      period = 'dusk';
+      ambient = { rgb: '255,190,160', strength: 0.16 };
+    } else {                      // 深夜：极光紫
+      period = 'aurora';
+      ambient = { rgb: '150,120,220', strength: 0.18 };
+    }
+    document.body.dataset.time = period;
+    if (tree) tree.setAmbient(ambient);
+  }
+
+  /* ---------- 纯前端专属链接 ---------- */
+  function encodeShare(name, msg) {
+    const payload = JSON.stringify({ n: name, m: msg, t: Date.now() });
+    // UTF-8 安全的 base64
+    return btoa(unescape(encodeURIComponent(payload)))
+      .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  }
+  function decodeShare(code) {
+    try {
+      let s = code.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      return JSON.parse(decodeURIComponent(escape(atob(s))));
+    } catch (e) { return null; }
+  }
+
+  $('#giftLinkBtn').addEventListener('click', () => {
+    const text = holeInput.value.trim();
+    if (!text) { toast('先写下想对 TA 说的话'); holeInput.focus(); return; }
+    const name = $('#giftFriendName').value.trim() || '你';
+    const code = encodeShare(name, text);
+    const url = location.origin + location.pathname + '#letter=' + code;
+    const copy = () => {
+      // 用临时 textarea + execCommand，同步可靠（不依赖异步 clipboard 权限）
+      const ta = document.createElement('textarea');
+      ta.value = url;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      let ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      if (ok) toast('✦ 专属链接已复制，发给 TA 吧');
+      else { window.prompt('复制这条专属链接，发给 TA：', url); }
+      // 同时把链接显示在 toast 之外的可读处（防止复制失败时用户找不到）
+      console.log('专属链接：', url);
+    };
+    if (globalThis.SFX) SFX.wish();
+    copy();
+  });
+
+  // 收到专属链接：显示锁住的信封
+  let giftOpenBound = false;
+  function showGiftEnvelope(data) {
+    if (!data || !data.m) return false;
+    const name = data.n || '你';
+    $('#geSealName').textContent = name;
+    $('#geNameLabel').textContent = name;
+    $('#geEnvLetter').textContent = data.m;
+    const ge = $('#giftEnvelope');
+    ge.classList.remove('leaving', 'opening');
+    ge.classList.add('show');
+    ge.setAttribute('aria-hidden', 'false');
+    // 隐藏普通开屏
+    $('#intro').style.display = 'none';
+
+    if (!giftOpenBound) {
+      giftOpenBound = true;
+      $('#geOpen').addEventListener('click', () => {
+        if (globalThis.SFX) { SFX.paper(); setTimeout(() => SFX.stamp(), 350); }
+        ge.classList.add('opening');
+        // 信纸升起后，展示祝福文字并点亮树
+        setTimeout(() => {
+          tree.startAssemble();
+          ge.classList.add('leaving');
+          setTimeout(() => {
+            ge.classList.remove('show');
+            tree.hasInteracted = true;
+            toast('✦ ' + name + '，这封信与这棵树，都是给你的');
+          }, 1000);
+        }, 1200);
+      });
+    }
+    return true;
+  }
+  function checkIncomingLetter() {
+    const m = location.hash.match(/[#&]letter=([^&]+)/);
+    if (!m) return false;
+    return showGiftEnvelope(decodeShare(m[1]));
+  }
+  // 页面内点击专属链接时，hash 变化但不会重载 → 监听处理
+  window.addEventListener('hashchange', () => {
+    const m = location.hash.match(/[#&]letter=([^&]+)/);
+    if (m) showGiftEnvelope(decodeShare(m[1]));
+  });
+
+  /* ---------- 开屏：打开信封 → 汇聚成树 ---------- */
+  function bindIntro() {
+    const intro = $('#intro');
+    $('#introOpen').addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (globalThis.SFX) { SFX.resume(); SFX.paper(); setTimeout(() => SFX.stamp(), 350); }
+      intro.classList.add('opening');
+      setTimeout(() => {
+        tree.startAssemble();
+        intro.classList.add('leaving');
+        setTimeout(() => {
+          intro.style.display = 'none';
+          tree.hasInteracted = false;
+          setTimeout(() => {
+            if (!tree.hasInteracted) toast('✦ 点右上角星星，开启这棵树的秘密');
+          }, 1800);
+        }, 1100);
+      }, 1200);
+    });
+  }
+
+  /* ---------- 控制台彩蛋 ---------- */
+  function consoleEgg() {
+    const treeArt = `
+            /\\\\
+           /  \\\\
+          / /\\\\\\ \\
+         / /    \\ \\
+        / /  /\\  \\ \\
+       / /  /  \\  \\ \\
+      /_/  /____\\  \\_\\
+          /|    |\\
+         / | || | \\\\
+           | || |
+        __| || |__
+       /_________\\
+          \\  ||  /
+           \\ || /
+            \\||/
+             \\/`;
+    console.log('%c' + treeArt, 'color:#ffb3d9;font-family:monospace;line-height:1.1;text-shadow:0 0 8px #ff85c0;');
+    console.log('%c嘿，别找了，真正的浪漫在页面里，不在代码里。', 'color:#e8c99b;font-size:13px;letter-spacing:1px;');
+  }
+
   /* ---------- 启动 ---------- */
   initStarfield();
   initSnow();
@@ -396,9 +649,13 @@
   renderColors();
   renderFlowers();
   renderLettersWall();
+  applyTimeAmbient();
+  consoleEgg();
 
-  // 首屏轻提示
-  setTimeout(() => {
-    if (!tree.hasInteracted) toast('✦ 点右上角星星，开启这棵树的秘密');
-  }, 2600);
+  // 若有专属链接，走"锁住的信封"流程；否则走普通开屏
+  const hasIncoming = checkIncomingLetter();
+  if (!hasIncoming) bindIntro();
+
+  // 每 10 分钟刷新一次时间光色
+  setInterval(applyTimeAmbient, 10 * 60 * 1000);
 })();

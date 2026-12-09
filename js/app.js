@@ -493,6 +493,162 @@
     toast(`♪ 《${f.song}》 · ${f.artist}`);
   }
 
+  /* ---------- 特调饮品：元素 + 鸡尾酒杯 ---------- */
+  const DRINK_ELEMENTS = [
+    { name: '晚霞', icon: '🌅', c: '#ff9e8a' },
+    { name: '书本', icon: '📖', c: '#d8b98a' },
+    { name: '酒',   icon: '🍷', c: '#c0476c' },
+    { name: '月光', icon: '🌙', c: '#bcd3f5' },
+    { name: '樱花', icon: '🌸', c: '#ffb7d5' },
+    { name: '初雪', icon: '❄️', c: '#daeafb' },
+    { name: '深海', icon: '🌊', c: '#5aa9d6' },
+    { name: '星河', icon: '🌌', c: '#9b86e0' },
+    { name: '咖啡', icon: '☕', c: '#a9794f' },
+    { name: '蜂蜜', icon: '🍯', c: '#f0c25e' },
+    { name: '薄荷', icon: '🌿', c: '#8fd6b0' },
+    { name: '火焰', icon: '🔥', c: '#ff8a5c' },
+    { name: '羽毛', icon: '🪶', c: '#e8e0d2' },
+    { name: '墨',   icon: '🖋️', c: '#8a93b8' }
+  ];
+  let selectedEls = [];   // 存元素 index
+  let drinkName = '';
+
+  // 生成马天尼鸡尾酒杯 SVG（三色液体渐变）
+  function cocktailSVG(els, animate) {
+    const cols = els.map(i => DRINK_ELEMENTS[i]?.c || '#ffb3d9');
+    const c1 = cols[0] || '#ffb3d9', c2 = cols[1] || '#ffd1e6', c3 = cols[2] || '#ff85c0';
+    const gid = 'gd' + Math.random().toString(36).slice(2, 8);
+    const liquidClass = animate ? 'gd-liquid' : '';
+    return `<svg class="gd-glass" viewBox="0 0 90 110" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="${gid}" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="${c1}"/>
+          <stop offset="52%" stop-color="${c2}"/>
+          <stop offset="100%" stop-color="${c3}"/>
+        </linearGradient>
+        <clipPath id="${gid}c"><polygon points="10,14 80,14 45,60"/></clipPath>
+      </defs>
+      <!-- 杯中液体 -->
+      <g clip-path="url(#${gid}c)">
+        <polygon class="${liquidClass}" points="10,14 80,14 45,60" fill="url(#${gid})" opacity="0.92"/>
+        <circle cx="34" cy="30" r="3" fill="#fff" opacity="0.5"/>
+        <circle cx="52" cy="38" r="2" fill="#fff" opacity="0.45"/>
+        <circle cx="45" cy="24" r="1.6" fill="#fff" opacity="0.6"/>
+      </g>
+      <!-- 杯身 -->
+      <polygon points="10,14 80,14 45,60" fill="none" stroke="rgba(255,255,255,0.75)" stroke-width="2"/>
+      <line x1="45" y1="60" x2="45" y2="88" stroke="rgba(255,255,255,0.7)" stroke-width="2.5"/>
+      <ellipse cx="45" cy="90" rx="20" ry="4" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="2"/>
+      <!-- 杯沿高光 -->
+      <line x1="12" y1="15" x2="78" y2="15" stroke="#fff" stroke-width="1" opacity="0.55"/>
+    </svg>`;
+  }
+
+  function renderDrinkElements() {
+    const box = $('#drinkElements');
+    box.innerHTML = '';
+    DRINK_ELEMENTS.forEach((el, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'drink-el' + (selectedEls.includes(i) ? ' selected' : '');
+      btn.dataset.idx = i;
+      btn.innerHTML = `<span class="drink-el-ico">${el.icon}</span><span class="drink-el-name">${el.name}</span>`;
+      btn.addEventListener('click', () => {
+        const at = selectedEls.indexOf(i);
+        if (at >= 0) selectedEls.splice(at, 1);
+        else {
+          if (selectedEls.length >= 3) selectedEls.shift(); // 满 3 个则挤掉最早的
+          selectedEls.push(i);
+        }
+        renderDrinkElements();
+        updateDrinkFormula();
+      });
+      box.appendChild(btn);
+    });
+  }
+
+  function updateDrinkFormula() {
+    const slots = $$('.drink-formula .slot');
+    slots.forEach((s, i) => {
+      if (i < 3) {
+        const el = selectedEls[i];
+        if (el !== undefined) {
+          s.textContent = DRINK_ELEMENTS[el].icon;
+          s.classList.add('filled');
+        } else {
+          s.textContent = '？';
+          s.classList.remove('filled');
+        }
+      }
+    });
+    const result = slots[3];
+    result.textContent = drinkName || '?';
+  }
+
+  function previewDrink() {
+    if (selectedEls.length < 3) { toast('先选满三样东西吧'); return; }
+    if (!drinkName.trim()) { toast('给这杯特调取个名字'); $('#drinkName').focus(); return; }
+    drinkName = drinkName.trim();
+    updateDrinkFormula();
+    const box = $('#drinkCocktail');
+    box.innerHTML = `
+      <div class="drink-preview-card" style="position:relative">
+        ${cocktailSVG(selectedEls, true)}
+        <span class="drink-preview-name">${drinkName}</span>
+      </div>`;
+    // 揉碎动画：三个元素飞入酒杯
+    const card = box.querySelector('.drink-preview-card');
+    const rect = card.getBoundingClientRect();
+    selectedEls.forEach((ei, k) => {
+      const p = document.createElement('span');
+      p.className = 'mix-particle';
+      p.textContent = DRINK_ELEMENTS[ei].icon;
+      p.style.left = (12 + k * 22) + 'px';
+      p.style.top = '0px';
+      p.style.setProperty('--dx', (30 - k * 14) + 'px');
+      p.style.setProperty('--dy', '46px');
+      p.style.setProperty('--dx2', (36 - k * 12) + 'px');
+      p.style.setProperty('--rot', (k % 2 ? 120 : -110) + 'deg');
+      p.style.animationDelay = (k * 0.22) + 's';
+      card.appendChild(p);
+    });
+    if (globalThis.SFX) SFX.wish();
+    toast(`✦ 「${drinkName}」调好了`);
+  }
+
+  function initDrinkBuilder() {
+    const builder = $('#drinkBuilder');
+    $('#drinkBuilderHead').addEventListener('click', () => {
+      const open = builder.classList.toggle('open');
+      $('#drinkBuilderHead').setAttribute('aria-expanded', String(open));
+    });
+    $('#drinkName').addEventListener('input', e => {
+      drinkName = e.target.value.trim();
+      updateDrinkFormula();
+    });
+    $('#drinkMixBtn').addEventListener('click', previewDrink);
+    renderDrinkElements();
+    updateDrinkFormula();
+  }
+
+  // 收信人侧：渲染拆开后的特调（带揉碎动画）
+  function renderReceivedDrink(drink) {
+    const stage = $('#geDrinkStage');
+    if (!drink || !Array.isArray(drink.e) || drink.e.length < 3) { stage.innerHTML = ''; return; }
+    const els = drink.e;
+    const name = drink.n || '无名特调';
+    const formula = els.map(i => `<span class="ico">${DRINK_ELEMENTS[i]?.icon || '✦'}</span> ${DRINK_ELEMENTS[i]?.name || '?'}`).join(' + ');
+    stage.innerHTML = `
+      <div class="gd-card">
+        <div class="gd-glass-wrap mixing">${cocktailSVG(els, true)}</div>
+        <div class="gd-info">
+          <div class="gd-label">✦ 附赠的一杯特调 ✦</div>
+          <div class="gd-name">${name}</div>
+          <div class="gd-formula">${formula}</div>
+          <div class="gd-poem">把三样东西揉碎，倒进这只杯子，敬你。</div>
+        </div>
+      </div>`;
+  }
+
   /* ---------- 时间感知环境光 ---------- */
   function applyTimeAmbient() {
     const h = new Date().getHours();
@@ -515,10 +671,12 @@
   }
 
   /* ---------- 纯前端专属链接 ---------- */
-  function encodeShare(name, msg) {
-    const payload = JSON.stringify({ n: name, m: msg, t: Date.now() });
+  function encodeShare(name, msg, drink) {
+    const payload = { n: name, m: msg, t: Date.now() };
+    if (drink && drink.e && drink.e.length >= 3) payload.d = drink;
+    const json = JSON.stringify(payload);
     // UTF-8 安全的 base64
-    return btoa(unescape(encodeURIComponent(payload)))
+    return btoa(unescape(encodeURIComponent(json)))
       .replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   }
   function decodeShare(code) {
@@ -533,7 +691,10 @@
     const text = holeInput.value.trim();
     if (!text) { toast('先写下想对 TA 说的话'); holeInput.focus(); return; }
     const name = $('#giftFriendName').value.trim() || '你';
-    const code = encodeShare(name, text);
+    const drink = (selectedEls.length >= 3 && drinkName.trim())
+      ? { e: selectedEls.slice(), n: drinkName.trim() }
+      : null;
+    const code = encodeShare(name, text, drink);
     const url = location.origin + location.pathname + '#letter=' + code;
     const copy = () => {
       // 用临时 textarea + execCommand，同步可靠（不依赖异步 clipboard 权限）
@@ -555,36 +716,65 @@
     copy();
   });
 
-  // 收到专属链接：显示锁住的信封
+  // 收到专属链接：显示锁住的信封（文字完全藏在信纸里）
   let giftOpenBound = false;
+  let giftTypeTimer = null;
   function showGiftEnvelope(data) {
     if (!data || !data.m) return false;
     const name = data.n || '你';
+    const msg = data.m;
+    const ge = $('#giftEnvelope');
+
+    // 重置到锁住状态
+    clearInterval(giftTypeTimer);
+    ge.classList.remove('leaving', 'opening');
     $('#geSealName').textContent = name;
     $('#geNameLabel').textContent = name;
-    $('#geEnvLetter').textContent = data.m;
-    const ge = $('#giftEnvelope');
-    ge.classList.remove('leaving', 'opening');
+    $('#geToName').textContent = name;
+    $('#geLetterText').textContent = '';
+    $('#geLetterText').classList.remove('done');
+    $('#geDrinkStage').innerHTML = '';
     ge.classList.add('show');
     ge.setAttribute('aria-hidden', 'false');
-    // 隐藏普通开屏
     $('#intro').style.display = 'none';
+
+    // 拆开以后，逐字浮现正文（打字机），然后渲染特调
+    function revealLetter() {
+      const textEl = $('#geLetterText');
+      let ci = 0;
+      giftTypeTimer = setInterval(() => {
+        if (ci < msg.length) {
+          textEl.textContent += msg[ci++];
+          if (ci % 2 === 0 && globalThis.SFX) SFX.tick();
+        } else {
+          clearInterval(giftTypeTimer);
+          textEl.classList.add('done');
+          // 正文写完后，特调带着揉碎动画登场
+          renderReceivedDrink(data.d);
+          if (globalThis.SFX && data.d) SFX.wish();
+        }
+      }, 55);
+    }
 
     if (!giftOpenBound) {
       giftOpenBound = true;
+      // 第一次点击：拆封 → 停留欣赏信件（不自动跳走）
       $('#geOpen').addEventListener('click', () => {
-        if (globalThis.SFX) { SFX.paper(); setTimeout(() => SFX.stamp(), 350); }
+        if (globalThis.SFX) { SFX.resume(); SFX.paper(); setTimeout(() => SFX.stamp(), 320); }
         ge.classList.add('opening');
-        // 信纸升起后，展示祝福文字并点亮树
+        setTimeout(revealLetter, 900); // 信纸升起后再开始写字
+      });
+      // 第二次点击：收好信 → 才点亮树
+      $('#geContinue').addEventListener('click', () => {
+        clearInterval(giftTypeTimer);
+        if (globalThis.SFX) SFX.wish();
+        tree.startAssemble();
+        ge.classList.add('leaving');
         setTimeout(() => {
-          tree.startAssemble();
-          ge.classList.add('leaving');
-          setTimeout(() => {
-            ge.classList.remove('show');
-            tree.hasInteracted = true;
-            toast('✦ ' + name + '，这封信与这棵树，都是给你的');
-          }, 1000);
-        }, 1200);
+          ge.classList.remove('show', 'opening');
+          tree.hasInteracted = true;
+          toast('✦ ' + name + '，这封信与这棵树，都是给你的');
+        }, 1000);
       });
     }
     return true;
@@ -651,6 +841,7 @@
   renderColors();
   renderFlowers();
   renderLettersWall();
+  initDrinkBuilder();
   applyTimeAmbient();
   consoleEgg();
 

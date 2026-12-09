@@ -34,17 +34,29 @@
 
   <!-- ══════════ 专属链接：锁住的信封 ══════════ -->
   <div id="giftEnvelope" class="gift-envelope" aria-hidden="true">
-    <div class="ge-inner">
+    <!-- 锁住状态 -->
+    <div class="ge-scene" id="geScene">
       <p class="ge-eyebrow">有人托银河系，带了一封信给你</p>
       <div class="ge-envelope" id="geEnvelope">
         <div class="ge-env-body">
           <div class="ge-env-flap"></div>
-          <div class="ge-env-letter" id="geEnvLetter"></div>
+          <div class="ge-env-letter-inner"></div>
           <div class="ge-env-seal"><span id="geSealName">✦</span></div>
         </div>
       </div>
       <p class="ge-name-hint">火漆上刻着 <b id="geNameLabel">你</b> 的名字</p>
       <button class="intro-open" id="geOpen">拆 开 它 <span>✦</span></button>
+    </div>
+
+    <!-- 拆开后的信纸视图 -->
+    <div class="ge-letter-view" id="geLetterView">
+      <div class="ge-letter-paper">
+        <div class="ge-letter-topline">TO · <span id="geToName">你</span> <span class="ge-letter-star">✦</span></div>
+        <p class="ge-letter-text" id="geLetterText"></p>
+        <div class="ge-drink-stage" id="geDrinkStage"></div>
+        <div class="ge-letter-sign">—— 来自银河系的另一端</div>
+      </div>
+      <button class="intro-open ge-continue" id="geContinue">收好这封信 · 去看看那棵树 <span>✦</span></button>
     </div>
   </div>
 
@@ -199,6 +211,32 @@
           </div>
         </div>
         <textarea id="holeInput" class="hole-input" maxlength="200" placeholder="写点什么吧，关于冬天、关于想念、关于那个还没到来的人…"></textarea>
+        <!-- 特调饮品 -->
+        <div class="drink-builder" id="drinkBuilder">
+          <button class="drink-builder-head" id="drinkBuilderHead" aria-expanded="false">
+            <span class="drink-head-icon">🍸</span>
+            <span class="drink-head-text"><b>附赠一杯特调</b><small>选三样有颜色质感的东西，揉碎成一杯专属饮品</small></span>
+            <span class="drink-head-arrow">▾</span>
+          </button>
+          <div class="drink-panel" id="drinkPanel">
+            <div class="drink-elements" id="drinkElements"></div>
+            <div class="drink-formula" id="drinkFormula">
+              <span class="slot" data-slot="0">？</span>
+              <b class="plus">+</b>
+              <span class="slot" data-slot="1">？</span>
+              <b class="plus">+</b>
+              <span class="slot" data-slot="2">？</span>
+              <b class="equals">=</b>
+              <span class="slot result">?</span>
+            </div>
+            <div class="drink-name-row">
+              <input id="drinkName" class="drink-name-input" maxlength="10" placeholder="给这杯特调取个名字…" />
+              <button class="drink-mix-btn" id="drinkMixBtn">摇匀 ✦</button>
+            </div>
+            <div class="drink-cocktail" id="drinkCocktail"></div>
+          </div>
+        </div>
+
         <div class="gift-link-row">
           <input id="giftFriendName" class="gift-friend-input" maxlength="12" placeholder="写给他/她的名字（生成专属链接用）" />
           <button class="gift-link-btn" id="giftLinkBtn">🔗 生成专属链接</button>

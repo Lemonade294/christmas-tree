@@ -997,6 +997,13 @@ canvas {
   letter-spacing: 2px;
   color: var(--accent);
 }
+.flower-card-song {
+  margin: 6px 0 0;
+  font-size: 13px;
+  letter-spacing: 1px;
+  color: var(--gold);
+  font-style: italic;
+}
 .flower-card-words {
   margin: 8px 0 0;
   font-size: 14px;

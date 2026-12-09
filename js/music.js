@@ -1,6 +1,6 @@
 /* ============================================================
    花语 BGM 引擎 · Web Audio 程序化合成
-   十朵花，十段旋律：每段音乐的风格都与花语契合
+   无文件时的程序化合成兜底（风信子）：每段音乐风格与花语契合
    ------------------------------------------------------------
    薰衣草 → 暮色氛围长音（等待的宁静）
    雏  菊 → 八音盒（暗恋的轻快心跳）
@@ -298,33 +298,84 @@
     step++;
   }
 
+  /* ---------- 真实音频（MP3）播放 ---------- */
+  let audio = null;
+  let audioFadeTimer = null;
+
+  function stopAudio(fadeSec) {
+    if (!audio) return;
+    const fade = fadeSec || 0.6;
+    const startVol = audio.volume;
+    const t0 = performance.now();
+    clearInterval(audioFadeTimer);
+    audioFadeTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - t0) / (fade * 1000));
+      audio.volume = Math.max(0, startVol * (1 - p));
+      if (p >= 1) {
+        clearInterval(audioFadeTimer);
+        audio.pause();
+        audio.currentTime = 0;
+      }
+    }, 30);
+  }
+
+  function playAudio(file) {
+    if (!audio) {
+      audio = new Audio();
+      audio.loop = true;
+      audio.preload = 'auto';
+    }
+    clearInterval(audioFadeTimer);
+    audio.src = file;
+    audio.volume = 0;
+    const p = audio.play();
+    if (p && p.catch) p.catch(() => {}); // 自动播放策略兜底
+    const t0 = performance.now();
+    audioFadeTimer = setInterval(() => {
+      const v = Math.min(1, (performance.now() - t0) / 1400);
+      audio.volume = v * 0.9;
+      if (v >= 1) clearInterval(audioFadeTimer);
+    }, 30);
+  }
+
   /* ---------- 对外接口 ---------- */
-  function play(key) {
+  // play(key, file) —— file 存在则播放真实歌曲，否则回退到程序化合成
+  function play(key, file) {
+    if (curKey === key && (timer || audio)) return;
+    // 先停掉旧的
+    if (timer) { clearInterval(timer); timer = null; }
+    stopAudio(0.5);
+    curKey = key;
+
+    if (file) {
+      playAudio(file);
+      return;
+    }
+
+    // 程序化合成 fallback（风信子尚无音频文件）
     init();
     if (ctx.state === 'suspended') ctx.resume();
-    if (curKey === key && timer) return;
-    if (timer) { clearInterval(timer); timer = null; }
     const style = STYLES[key];
-    if (!style) return;
+    if (!style) { curKey = null; return; }
     setFx(style);
     step = 0;
-    curKey = key;
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-    master.gain.linearRampToValueAtTime(0.9, now + 1.4);   // 淡入
+    master.gain.linearRampToValueAtTime(0.9, now + 1.4);
     tick(style);
     timer = setInterval(() => tick(style), style.stepMs);
   }
 
   function stop(fadeSec) {
-    const fade = fadeSec || 1.0;
     if (timer) { clearInterval(timer); timer = null; }
-    if (!ctx) return;
+    stopAudio(fadeSec);
+    if (!ctx) { curKey = null; return; }
+    const fade = fadeSec || 1.0;
     const now = ctx.currentTime;
     master.gain.cancelScheduledValues(now);
     master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), now);
-    master.gain.linearRampToValueAtTime(0.0001, now + fade);  // 淡出
+    master.gain.linearRampToValueAtTime(0.0001, now + fade);
     curKey = null;
     setTimeout(() => {
       if (!timer && master) master.gain.value = 0.9;
@@ -332,7 +383,7 @@
   }
 
   function isPlaying(key) {
-    return !!timer && (key === undefined || curKey === key);
+    return (!!timer || !!(audio && !audio.paused)) && (key === undefined || curKey === key);
   }
 
   global.FlowerMusic = { play, stop, isPlaying };

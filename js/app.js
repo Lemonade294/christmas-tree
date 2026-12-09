@@ -427,11 +427,12 @@
   function renderFlowers() {
     const garden = $('#flowerGarden');
     garden.innerHTML = '';
+    garden.style.gridTemplateColumns = 'repeat(6, 1fr)'; // 11 朵花排布更紧凑
     FLOWERS.forEach((f, i) => {
       const btn = document.createElement('button');
       btn.className = 'flower-item';
       btn.dataset.key = f.key;
-      btn.style.animationDelay = (i % 5) * 0.06 + 's';
+      btn.style.animationDelay = (i % 6) * 0.05 + 's';
       btn.innerHTML = `
         <span class="flower-note">♪</span>
         <span class="flower-icon">${f.icon}</span>
@@ -463,8 +464,9 @@
         <span class="flower-card-icon">${f.icon}</span>
         <div class="flower-card-text">
           <h3 class="flower-card-name">${f.name} <span class="flower-card-meaning">${f.meaning}</span></h3>
+          <p class="flower-card-song">♪ 《${f.song}》 · ${f.artist}</p>
           <p class="flower-card-words">${f.words}</p>
-          <p class="flower-card-mood">♪ ${f.mood} · 正在播放</p>
+          <p class="flower-card-mood">${f.mood} · 正在播放</p>
         </div>
         <button class="flower-stop" id="flowerStop">停下旋律</button>
       </div>`;
@@ -485,10 +487,10 @@
       toast('旋律已停在风里');
       return;
     }
-    FlowerMusic.play(f.key);
+    FlowerMusic.play(f.key, f.file || '');
     updateFlowerStates();
     updateFlowerCard(f);
-    toast(`♪ ${f.name} · ${f.mood}`);
+    toast(`♪ 《${f.song}》 · ${f.artist}`);
   }
 
   /* ---------- 时间感知环境光 ---------- */

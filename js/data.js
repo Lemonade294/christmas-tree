@@ -312,55 +312,71 @@ const SEED_LETTERS = [
   { text: '愿你所得皆所愿，所遇皆良人，所行皆坦途。', time: '2026.12.03' }
 ];
 
-/* ---------- 花语 · 十朵花，十段旋律 ---------- */
+/* ---------- 花语 · 十一朵花，十一首歌 ---------- */
 const FLOWERS = [
   { key: 'lavender', name: '薰衣草', icon: '🪻',
-    meaning: '等待爱情',
+    meaning: '等待爱情、宁静相思',
+    song: '遇见', artist: '孙燕姿', file: 'audio/lavender.mp3',
     words: '在紫色的原野上，等一场命中注定的相遇。',
-    mood: '暮色氛围长音 · 缓缓铺开的宁静' },
+    mood: '茫茫人海中寻觅、期盼相遇的心境，是等待爱情的最佳 BGM。' },
 
   { key: 'daisy', name: '雏菊', icon: '🌼',
-    meaning: '深藏在心底的爱',
+    meaning: '藏在心底的爱、纯真暗恋',
+    song: '小幸运', artist: '田馥甄', file: 'audio/daisy.mp3',
     words: '你爱我吗？爱你。你爱我吗？不爱。花瓣数了又数，答案不敢说出口。',
-    mood: '八音盒 · 心跳一样轻快的旋律' },
+    mood: '青春的纯粹与小心翼翼，那种隐秘的欢喜，就是雏菊般的小心思。' },
 
-  { key: 'rose', name: '玫瑰', icon: '🌹',
-    meaning: '热烈的爱',
-    words: '一朵玫瑰就是一句我爱你，不用翻译，全世界都懂。',
-    mood: '圆舞曲 · 三拍子的浪漫旋转' },
+  { key: 'rose', name: '白玫瑰', icon: '🤍',
+    meaning: '纯洁天真、清冷矜贵',
+    song: '白玫瑰', artist: '陈奕迅', file: 'audio/rose.mp3',
+    words: '得不到的，从来矜贵。',
+    mood: '同曲异词，从红转白——遥远清冷的月光，仰望感唱得极尽优雅。' },
 
   { key: 'sunflower', name: '向日葵', icon: '🌻',
-    meaning: '沉默的守望',
+    meaning: '向阳而生、沉默陪伴',
+    song: '陪你度过漫长岁月', artist: '陈奕迅', file: 'audio/sunflower.mp3',
     words: '我的眼里只有你。你在哪里，光就在哪里。',
-    mood: '暖阳拨弦 · 田野间温柔的呼吸' },
+    mood: '永远向着太阳，坚定、不言不语却长情的陪伴，温暖踏实。' },
 
   { key: 'sakura', name: '樱花', icon: '🌸',
-    meaning: '生命之美，稍纵即逝',
+    meaning: '美好易逝、轻盈遗憾',
+    song: '后来', artist: '刘若英', file: 'audio/sakura.mp3',
     words: '花开只在一瞬，可正因如此，才用尽全力地盛开。',
-    mood: '风铃 · 都节音阶的淡淡物哀' },
+    mood: '国民大合唱唱的，是青春里错过的美好与遗憾，像那年风吹花落错过的人。' },
 
   { key: 'forgetme', name: '勿忘我', icon: '💙',
-    meaning: '永恒的记忆',
+    meaning: '永恒记忆、深情不忘',
+    song: 'My Heart Will Go On', artist: 'Celine Dion', file: 'audio/forgetme.mp3',
     words: '请记住我，哪怕隔着山川湖海，哪怕隔着漫长的岁月。',
-    mood: '空灵钟声 · 记忆深处的回响' },
+    mood: '跨越时空的宏大与深情，哪怕生死相隔，记忆也永不褪色。' },
 
   { key: 'babysbreath', name: '满天星', icon: '✨',
-    meaning: '甘做配角的纯粹',
+    meaning: '默默守护、甘做配角',
+    song: 'Right Here Waiting', artist: 'Richard Marx', file: 'audio/babysbreath.mp3',
     words: '我不做玫瑰，我做拥着你的那片星空。',
-    mood: '星光闪烁 · 银河低声的细语' },
+    mood: '无论你走到哪里，我都永远在这里默默等你——甘愿做背景板的深情。' },
 
   { key: 'camellia', name: '山茶', icon: '🌺',
-    meaning: '理想的爱',
+    meaning: '理想的爱、从容谦让',
+    song: '慢慢喜欢你', artist: '莫文蔚', file: 'audio/camellia.mp3',
     words: '不争不抢，安静盛放，是我理想中爱情的样子。',
-    mood: '竖琴琶音 · 古典诗意的优雅' },
+    mood: '不疾不徐的节奏，细水长流的欢喜，理性、成熟又温柔的爱意。' },
 
   { key: 'hyacinth', name: '风信子', icon: '💜',
-    meaning: '重生的希望',
+    meaning: '燃烧生命、重生信念',
+    song: '隐形的翅膀', artist: '张韶涵', file: '',
     words: '只要点燃生命之火，便可同享丰盛人生。',
-    mood: '上行渐强琶音 · 层层升腾的力量' },
+    mood: '在绝望中寻找希望、重获新生——合成音版（暂时缺《隐形的翅膀》音频文件）' },
 
   { key: 'lilyofvalley', name: '铃兰', icon: '🎐',
-    meaning: '幸福归来',
+    meaning: '幸福归来、纯洁温柔',
+    song: '小情歌', artist: '苏打绿', file: 'audio/lilyofvalley.mp3',
     words: '山谷里的小铃铛，摇一摇，幸福就会跟着铃声回家。',
-    mood: '钢片琴舞曲 · 清脆雀跃的脚步' }
+    mood: '旋律轻盈、纯粹，只有温柔的治愈感，微风一吹，幸福归来。' },
+
+  { key: 'jasmine', name: '茉莉', icon: '🤍',
+    meaning: '纯洁忠贞、莫离之情',
+    song: '茉莉雨', artist: '林俊杰', file: 'audio/jasmine.mp3',
+    words: '茉莉谐音「莫离」，愿你我永不别离。',
+    mood: '唯美的中国风，把纯洁爱意与离别哀愁揉碎在旋律里，诗意而眷恋。' }
 ];

@@ -124,7 +124,34 @@
       el.setAttribute('aria-hidden', 'true');
     });
     closeMenu();
+    if ($('#fiveSeasons')?.classList.contains('show')) closeFiveSeasons();
   }
+
+  /* ---------- 五季星愿 · 全屏入口 ---------- */
+  function openFiveSeasons() {
+    const wrap = $('#fiveSeasons');
+    const frame = $('#fsFrame');
+    // 懒加载：首次打开才设置 src，避免拖慢圣诞树首屏
+    if (frame && frame.getAttribute('src') !== 'five-seasons/index.html') {
+      frame.setAttribute('src', 'five-seasons/index.html');
+    }
+    wrap.classList.add('show');
+    wrap.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+    if (globalThis.SFX) SFX.stamp();
+  }
+  function closeFiveSeasons() {
+    const wrap = $('#fiveSeasons');
+    wrap.classList.remove('show');
+    wrap.setAttribute('aria-hidden', 'true');
+    document.body.style.overflow = '';
+    // 延迟卸载 iframe，停止五季星愿内部的音频与动画
+    setTimeout(() => {
+      const frame = $('#fsFrame');
+      if (frame) frame.setAttribute('src', 'about:blank');
+    }, 420);
+  }
+  $('#fsBack').addEventListener('click', closeFiveSeasons);
 
   /* ---------- 菜单 ---------- */
   const menuToggle = $('#menuToggle');
@@ -154,6 +181,7 @@
       if (action === 'colors') openOverlay('#colorPanel');
       if (action === 'hole') { renderLettersWall(); openOverlay('#holePanel'); }
       if (action === 'flowers') { openOverlay('#flowerPanel'); }
+      if (action === 'five-seasons') { openFiveSeasons(); }
     });
   });
 

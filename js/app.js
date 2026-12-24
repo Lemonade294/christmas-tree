@@ -127,18 +127,11 @@
     if ($('#fiveSeasons')?.classList.contains('show')) closeFiveSeasons();
   }
 
-  /* ---------- 五季星愿 · 全屏入口 ---------- */
+  /* ---------- 五季星愿 · 回到旅程 ---------- */
   function openFiveSeasons() {
-    const wrap = $('#fiveSeasons');
-    const frame = $('#fsFrame');
-    // 懒加载：首次打开才设置 src，避免拖慢圣诞树首屏
-    if (frame && frame.getAttribute('src') !== 'five-seasons/index.html') {
-      frame.setAttribute('src', 'five-seasons/index.html');
-    }
-    wrap.classList.add('show');
-    wrap.setAttribute('aria-hidden', 'false');
-    document.body.style.overflow = 'hidden';
+    // 跳回五季星愿主旅程（圣诞树是第五季的礼物，可随时回到旅程）
     if (globalThis.SFX) SFX.stamp();
+    location.href = 'five-seasons/index.html';
   }
   function closeFiveSeasons() {
     const wrap = $('#fiveSeasons');

@@ -149,6 +149,11 @@
     if (!e.target.closest('#volumePop') && !e.target.closest('#musicBtn')) $('#volumePop').classList.remove('show');
   });
   $('#brandHome').addEventListener('click', () => go('prologue'));
+  // 顶部「圣诞树」快捷入口：直接进入那棵圣诞树（第五季的礼物）
+  $('#treeBtn').addEventListener('click', () => {
+    Audio.sfx('open');
+    location.href = '../index.html?tree=1';
+  });
 
   function musicForScene(scene) {
     if (scene.startsWith('season-')) return scene.slice(7);
@@ -707,12 +712,13 @@
         <p class="eyebrow">THE FIFTH SEASON · MIRACLE</p>
         <h2 class="scene-title" style="font-size:34px">圣诞星球</h2>
         <p class="scene-poem">「${SEASONS.miracle.quote}」</p>
+        <p class="gift-tree-hint">第五季的礼物，是一棵会发光的圣诞树</p>
         <div class="gift-box-stage" id="giftBox">${Art.giftBox(false)}</div>
         <div class="btn-row">
-          <button class="btn btn-primary" id="openGift">献给你的第五季礼物 <span>✦</span></button>
-          <button class="btn" id="drawLetter">随机抽一封信</button>
+          <button class="btn btn-primary" id="openGift">拆开这份礼物 · 走进圣诞树 <span>✦</span></button>
         </div>
         <div class="btn-row" style="margin-top:14px">
+          <button class="btn" id="drawLetter">随机抽一封信</button>
           <button class="btn btn-ghost" id="toStarLetter">来自光年外的一封信</button>
           <button class="btn btn-ghost" id="toWish">去星愿许愿池</button>
         </div>
@@ -721,14 +727,15 @@
     box.addEventListener('click', openGift);
     $('#openGift', el).addEventListener('click', openGift);
     function openGift() {
-      if (box.classList.contains('open')) { showLetterModal(rand(LETTERS), '第五季礼物'); return; }
+      // 第五季的礼物 = 那棵圣诞树；点开后进入圣诞树
+      if (box.classList.contains('open')) { location.href = '../index.html?tree=1'; return; }
       box.classList.add('shake');
       Audio.sfx('chime');
       setTimeout(() => {
         box.classList.add('open');
         box.innerHTML = Art.giftBox(true);
-        toast('✦ 第五季的礼物为你打开了');
-        setTimeout(() => showLetterModal(rand(LETTERS), '献给你的第五季礼物'), 600);
+        toast('✦ 第五季的礼物，是一棵圣诞树');
+        setTimeout(() => { location.href = '../index.html?tree=1'; }, reduceMotion ? 100 : 900);
       }, reduceMotion ? 100 : 700);
     }
     $('#drawLetter', el).addEventListener('click', () => {

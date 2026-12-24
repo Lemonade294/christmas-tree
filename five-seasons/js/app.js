@@ -288,7 +288,7 @@
     if (phase === 'intro') {
       el.innerHTML = `
         <div class="angel-layout">
-          <div class="angel-frame" style="--a-glow:${z.glow}">${Art.angelPhoto(z)}</div>
+          <div class="angel-frame" style="--a-glow:${z.glow}">${Art.angelFigure(z, idx)}</div>
           <div class="angel-info" style="animation:fadeUp 1s var(--ease)">
             <p class="angel-kicker">YOUR CONSTELLATION ANGEL</p>
             <h2 class="angel-name">${z.angel}</h2>

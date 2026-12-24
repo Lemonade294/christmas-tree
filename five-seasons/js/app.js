@@ -1160,8 +1160,82 @@
   /* ============================================================
      情感互动星图（星域 / 足迹 / 拖动缩放 / 键盘可达）
      ============================================================ */
+  /* 十六进制颜色 → rgb 字符串 */
+  function hexToRgb(hex) {
+    const h = hex.replace('#', '');
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+
+  /* 银河星空背景：深空 + 银河带 + 星域星云 + 星点 + 偶发流星 */
+  function drawGalaxy(cv) {
+    const ctx = cv.getContext('2d');
+    const w = cv.width, h = cv.height;
+    // 深空底
+    const bg = ctx.createRadialGradient(w * 0.5, h * 0.45, 0, w * 0.5, h * 0.45, w * 0.75);
+    bg.addColorStop(0, '#0e0e28'); bg.addColorStop(0.55, '#08081c'); bg.addColorStop(1, '#02030c');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, w, h);
+    // 银河带：斜向星云光斑
+    const neb = [
+      [w * 0.18, h * 0.28, w * 0.24, '150,140,235'],
+      [w * 0.48, h * 0.44, w * 0.30, '118,108,205'],
+      [w * 0.78, h * 0.60, w * 0.22, '150,132,225'],
+      [w * 0.32, h * 0.66, w * 0.18, '100,120,200']
+    ];
+    neb.forEach(n => {
+      const g = ctx.createRadialGradient(n[0], n[1], 0, n[0], n[1], n[2]);
+      g.addColorStop(0, `rgba(${n[3]},0.22)`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(n[0], n[1], n[2], 0, 6.283); ctx.fill();
+    });
+    // 星域光晕
+    Object.values(MAP_DOMAINS).forEach(d => {
+      const [r, gg, b] = hexToRgb(d.color);
+      const g = ctx.createRadialGradient(d.pos[0], d.pos[1], 0, d.pos[0], d.pos[1], 190);
+      g.addColorStop(0, `rgba(${r},${gg},${b},0.12)`); g.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = g; ctx.beginPath(); ctx.arc(d.pos[0], d.pos[1], 190, 0, 6.283); ctx.fill();
+    });
+    // 星点（银河带内密集 + 全域散布，色温有差异）
+    const palette = ['255,255,255', '214,228,255', '255,236,214', '205,214,255'];
+    for (let i = 0; i < 900; i++) {
+      const inBand = Math.random() < 0.52;
+      let x, y;
+      if (inBand) {
+        const t = Math.random();
+        const cy = h * (0.12 + t * 0.72);
+        x = w * (0.03 + t * 0.94) + (Math.random() - 0.5) * w * 0.14;
+        y = cy + (Math.random() - 0.5) * h * 0.06;
+      } else { x = Math.random() * w; y = Math.random() * h; }
+      const big = Math.random() < 0.06;
+      const size = big ? Math.random() * 1.6 + 1.1 : Math.random() * 0.9 + 0.3;
+      const alpha = (inBand ? 0.35 : 0.15) + Math.random() * 0.5;
+      ctx.fillStyle = `rgba(${palette[(Math.random() * palette.length) | 0]},${alpha})`;
+      ctx.beginPath(); ctx.arc(x, y, size, 0, 6.283); ctx.fill();
+      // 亮星加柔光
+      if (big) {
+        ctx.fillStyle = 'rgba(255,255,255,0.06)';
+        ctx.beginPath(); ctx.arc(x, y, size * 3, 0, 6.283); ctx.fill();
+      }
+    }
+    // 少量流星（细线拖尾）
+    for (let i = 0; i < 5; i++) {
+      const x = Math.random() * w, y = Math.random() * h * 0.5;
+      const len = 40 + Math.random() * 70;
+      const ang = Math.PI * (0.7 + Math.random() * 0.2);
+      const g = ctx.createLinearGradient(x, y, x - Math.cos(ang) * len, y - Math.sin(ang) * len);
+      g.addColorStop(0, 'rgba(255,255,255,0.5)'); g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+      ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x - Math.cos(ang) * len, y - Math.sin(ang) * len); ctx.stroke();
+    }
+  }
+
   function buildMap() {
     const world = $('#mapWorld');
+    world.innerHTML = '';
+    // 银河星空背景
+    const cv = document.createElement('canvas');
+    cv.className = 'map-galaxy-canvas';
+    cv.width = 1600; cv.height = 1100;
+    world.appendChild(cv);
+    drawGalaxy(cv);
     // 星域标签
     Object.entries(MAP_DOMAINS).forEach(([k, d]) => {
       const lbl = document.createElement('div');
@@ -1182,9 +1256,9 @@
       const line = document.createElementNS(svgNS, 'line');
       line.setAttribute('x1', na.x); line.setAttribute('y1', na.y);
       line.setAttribute('x2', nb.x); line.setAttribute('y2', nb.y);
-      line.setAttribute('stroke', 'rgba(232,201,155,0.22)');
-      line.setAttribute('stroke-width', '1');
-      line.setAttribute('stroke-dasharray', '4 7');
+      line.setAttribute('stroke', 'rgba(232,201,155,0.3)');
+      line.setAttribute('stroke-width', '1.3');
+      line.setAttribute('opacity', '0.65');
       svg.appendChild(line);
     });
     world.appendChild(svg);

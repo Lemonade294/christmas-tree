@@ -421,75 +421,113 @@ body[data-season="miracle"] .nebula-veil { background: linear-gradient(180deg, r
 .wish-fly { position: fixed; z-index: 90; font-size: 34px; pointer-events: none; text-shadow: 0 0 24px rgba(232,201,155,0.9); }
 
 /* ============================================================
-   圣诞树彩蛋 · 电影级圣诞星空（上下分区，文字与画面物理分离）
+   圣诞树彩蛋 · 电影级圣诞星空（上下分区 + 光影层次 + 艺术文字）
    ============================================================ */
 .easter-overlay {
   position: fixed; inset: 0; z-index: 120;
   display: none; overflow-y: auto; overflow-x: hidden;
-  background: #060b1a;   /* 与画面底部、文字区同底色的实底 */
+  background:
+    radial-gradient(ellipse 120% 60% at 50% -8%, #101a36 0%, transparent 55%),
+    linear-gradient(180deg, #0a1128 0%, #070d20 34%, #050810 78%, #04070f 100%);
 }
 .easter-overlay.show { display: block; animation: easterFade 1.4s ease; }
 @keyframes easterFade { from { opacity: 0; } to { opacity: 1; } }
 
-/* ---------- 上半：独立画面区（居中完整竖幅，柔和融入深空） ---------- */
+/* ---------- 上半：独立画面区（居中竖幅 + 多层真实光影） ---------- */
 .easter-visual {
   position: relative;
-  width: min(500px, 94vw);
+  width: min(520px, 94vw);
   aspect-ratio: 1024 / 1436;
   margin: 0 auto;
   overflow: hidden;
   background: #060b1a;
+  box-shadow: 0 30px 90px rgba(0,0,0,0.55);
 }
 .easter-scene-img {
   display: block; width: 100%; height: 100%;
   object-fit: cover; object-position: center center;
-  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(90deg, transparent 0%, #000 14%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0%, #000 13%, #000 87%, transparent 100%);
+  filter: contrast(1.04) saturate(1.05);
   animation: sceneReveal 2.2s var(--ease-slow) both;
 }
 @keyframes sceneReveal { from { opacity: 0; transform: scale(1.03); } to { opacity: 1; transform: none; } }
-/* 灯串自然呼吸：极克制暖光，非霓虹 */
+/* 冷月光：从顶部洒下的淡蓝环境光，拉开冷暖层次 */
+.easter-light-cool {
+  position: absolute; inset: 0; pointer-events: none;
+  background: linear-gradient(180deg, rgba(128,168,224,0.14) 0%, rgba(128,168,224,0.04) 22%, transparent 46%);
+  mix-blend-mode: screen;
+}
+/* 暖光：拱窗烛光的暖金环境光，模拟真实光线衰减 */
+.easter-light-warm {
+  position: absolute; inset: 0; pointer-events: none;
+  background: radial-gradient(ellipse 34% 30% at 50% 64%, rgba(255,196,118,0.18), rgba(255,178,100,0.06) 44%, transparent 72%);
+  mix-blend-mode: screen;
+}
+/* 烛光自然呼吸：极克制暖光，非霓虹 */
 .easter-tree-breathe {
   position: absolute; inset: 0; pointer-events: none;
-  background: radial-gradient(ellipse 34% 40% at 50% 54%, rgba(255,205,130,0.09), transparent 70%);
+  background: radial-gradient(ellipse 26% 24% at 50% 66%, rgba(255,205,130,0.10), transparent 70%);
   mix-blend-mode: screen;
   animation: lightBreath 7s ease-in-out infinite;
 }
 @keyframes lightBreath { 0%,100% { opacity: 0.5; } 50% { opacity: 1; } }
 #easterTree { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
-/* 顶部与底部渐隐融入实底，画面与文字区之间柔和过渡，无硬边 */
+/* 四周暗角 + 上下渐隐，聚焦树身，融入实底 */
 .easter-scene-fade {
-  position: absolute; left: 0; right: 0; inset: 0;
-  pointer-events: none;
+  position: absolute; inset: 0; pointer-events: none;
   background:
-    linear-gradient(180deg, #060b1a 0%, transparent 9%, transparent 76%, #060b1a 100%);
+    radial-gradient(ellipse 92% 88% at 50% 46%, transparent 55%, rgba(3,5,12,0.5) 100%),
+    linear-gradient(180deg, #060b1a 0%, transparent 9%, transparent 74%, #060b1a 100%);
 }
 /* 许愿瞬间：画面轻微暖亮 */
 .easter-visual.wish .easter-scene-img { animation: wishGlow 1.6s ease; }
-@keyframes wishGlow { 0%,100% { filter: brightness(1); } 40% { filter: brightness(1.12) saturate(1.05); } }
+@keyframes wishGlow { 0%,100% { filter: contrast(1.04) saturate(1.05) brightness(1); } 40% { filter: contrast(1.04) saturate(1.1) brightness(1.12); } }
 
-/* ---------- 下半：独立实底文字区（纯色，绝不与画面重叠） ---------- */
+/* ---------- 下半：独立实底文字区（颜色层次：金眉题 → 暖白正文 → 香槟金结语） ---------- */
 .easter-letter {
   position: relative;
   width: 100%;
-  background: #060b1a;
-  padding: 34px 24px 64px;
+  background:
+    radial-gradient(ellipse 70% 60% at 50% 0%, rgba(40,58,104,0.16), transparent 60%),
+    linear-gradient(180deg, #050810 0%, #04070f 100%);
+  padding: 30px 24px 64px;
   text-align: center;
   border-top: 1px solid rgba(232,201,155,0.14);
 }
+/* 眉题：低饱和香槟金 + 两侧装饰线 */
+.easter-kicker {
+  display: flex; align-items: center; justify-content: center; gap: 16px;
+  margin: 0 0 22px;
+  font-family: var(--latin); font-style: italic;
+  font-size: 12px; letter-spacing: 5px; color: #c9a86a;
+}
+.easter-kicker::before, .easter-kicker::after {
+  content: ""; height: 1px; width: 52px;
+  background: linear-gradient(90deg, transparent, rgba(201,168,106,0.6), transparent);
+}
+.easter-kicker .kicker-dot { font-style: normal; color: #e8c99b; }
 .easter-lines { max-width: 640px; margin: 0 auto; }
 .easter-line {
   font-family: var(--serif);
-  font-size: clamp(14px, 1.9vw, 17px);
+  font-size: clamp(14px, 1.9vw, 16px);
   font-weight: 300;
-  line-height: 2.2;
+  line-height: 2.25;
   letter-spacing: 2.5px;
-  color: #efe7dc;               /* 柔和暖白，非刺眼发光 */
+  color: #e9e1d4;               /* 柔和暖白 */
   opacity: 0; transform: translateY(10px);
   transition: opacity 1.5s ease, transform 1.5s ease;
-  margin: 0 0 8px;
+  margin: 0 0 10px;
 }
 .easter-line.show { opacity: 1; transform: none; }
+/* 首句：香槟金 + 稍大，作为开场问候的视觉重点 */
+.easter-line:first-child {
+  font-size: clamp(17px, 2.4vw, 20px);
+  font-weight: 400;
+  letter-spacing: 3px;
+  color: #e8c99b;
+  margin-bottom: 16px;
+}
 .easter-final-star {
   position: relative; z-index: 3;
   display: block; margin: 30px auto 0;
@@ -506,7 +544,8 @@ body[data-season="miracle"] .nebula-veil { background: linear-gradient(180deg, r
 .easter-final-text {
   font-family: var(--serif); font-weight: 400;
   font-size: clamp(18px, 2.8vw, 24px);
-  letter-spacing: 4px; color: var(--gold);
+  letter-spacing: 4px; color: #f0d8a8;
+  text-shadow: 0 1px 18px rgba(0,0,0,0.5);
   margin: 24px 0 4px; animation: fadeUp 1.6s ease;
 }
 .easter-back {
@@ -519,7 +558,7 @@ body[data-season="miracle"] .nebula-veil { background: linear-gradient(180deg, r
 .easter-back:hover { border-color: var(--gold); color: var(--gold); background: rgba(232,201,155,0.12); }
 @media (max-width: 640px) {
   .easter-visual { width: 96vw; }
-  .easter-letter { padding: 26px 18px 48px; }
+  .easter-letter { padding: 24px 18px 48px; }
   .easter-line { line-height: 2.05; letter-spacing: 1.8px; }
 }
 

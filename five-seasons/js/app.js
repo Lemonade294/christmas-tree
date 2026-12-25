@@ -129,20 +129,48 @@
     $('#musicBtn').classList.toggle('active', on);
     $('#volMute').textContent = Audio.isMuted() ? '✕' : '♪';
   }
+  function persistAudio() {
+    // 把音量 / 静音偏好写入本地存储（audio 是对象，需整体合并后再写）
+    State.set('audio', Object.assign({}, State.get('audio') || {}, {
+      volume: Audio.getVolume(),
+      muted: Audio.isMuted(),
+      enabled: Audio.isEnabled()
+    }));
+  }
   $('#musicBtn').addEventListener('click', e => {
     e.stopPropagation();
+    // 首次点击：直接开启声音（符合「点 ♪ 就有声」的直觉），同时弹出音量面板
+    if (!Audio.isEnabled()) {
+      Audio.start(curScene);
+      Audio.setMuted(false);
+    }
     $('#volumePop').classList.toggle('show');
     updateMusicUI();
   });
   $('#volMute').addEventListener('click', () => {
-    const on = Audio.start(curScene);
-    Audio.setMuted(!Audio.isMuted());
+    if (!Audio.isEnabled()) {
+      // 尚未开启：开启声音，不静音
+      Audio.start(curScene);
+      Audio.setMuted(false);
+    } else {
+      // 已开启：在「静音 / 恢复」之间切换
+      Audio.setMuted(!Audio.isMuted());
+    }
+    persistAudio();
     updateMusicUI();
   });
   $('#volRange').addEventListener('input', e => {
-    Audio.setVolume(e.target.value / 100);
+    const v = e.target.value / 100;
+    Audio.setVolume(v);
     $('#volVal').textContent = e.target.value;
-    if (!Audio.isEnabled()) Audio.start(curScene);
+    if (!Audio.isEnabled()) {
+      Audio.start(curScene);
+      Audio.setMuted(false);
+    } else if (Audio.isMuted() && v > 0) {
+      // 静音状态下拖动音量条：视为想听声音，自动取消静音
+      Audio.setMuted(false);
+    }
+    persistAudio();
     updateMusicUI();
   });
   document.addEventListener('click', e => {
@@ -1409,10 +1437,9 @@
   document.body.appendChild(flight);
 
   /* ---------- 启动 ---------- */
-  if (State.get('audio.enabled')) {
-    Audio.setVolume(State.get('audio.volume') ?? 0.55);
-    // 不自动播放，遵守自动播放限制；仅恢复音量设置
-  }
+  const audioPref = State.get('audio') || {};
+  Audio.setVolume(typeof audioPref.volume === 'number' ? audioPref.volume : 0.55);
+  // 不自动播放，遵守自动播放限制；仅恢复用户上次调好的音量
   go('prologue');
   // 便于调试与自动化测试
   window.FS = { go, State, Audio };

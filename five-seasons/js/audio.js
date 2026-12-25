@@ -57,7 +57,7 @@
 
   function playTrack(file) {
     if (!bgm) {
-      bgm = new Audio();
+      bgm = document.createElement('audio');
       bgm.loop = true;
       bgm.preload = 'auto';
     }

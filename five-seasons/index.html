@@ -76,10 +76,19 @@
   <!-- 圣诞树彩蛋（全屏遮罩） -->
   <section id="easterOverlay" class="easter-overlay" aria-hidden="true">
     <canvas id="easterTree" aria-hidden="true"></canvas>
-    <div class="easter-lines" id="easterLines"></div>
-    <button class="easter-final-star" id="easterFinalStar" aria-label="点击这颗星星" hidden>✦</button>
-    <p class="easter-final-text" id="easterFinalText" hidden></p>
-    <button class="easter-back" id="easterBack" hidden>带着温柔回去</button>
+    <div class="easter-vignette" aria-hidden="true"></div>
+    <div class="easter-stage">
+      <div class="easter-tree-wrap">
+        <img class="easter-tree-img" src="assets/easter-tree-cutout.png" alt="一棵点着暖金色灯串的圣诞树" />
+        <div class="easter-tree-breathe" aria-hidden="true"></div>
+      </div>
+      <div class="easter-letter" id="easterLetter">
+        <div class="easter-lines" id="easterLines"></div>
+        <button class="easter-final-star" id="easterFinalStar" aria-label="点击这颗星星" hidden>✦</button>
+        <p class="easter-final-text" id="easterFinalText" hidden></p>
+        <button class="easter-back" id="easterBack" hidden>带着温柔回去</button>
+      </div>
+    </div>
   </section>
 
   <!-- 通用弹层容器（信件/许愿/卡片等） -->

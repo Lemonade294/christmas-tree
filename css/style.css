@@ -948,6 +948,9 @@ canvas {
 .flower-item.playing .flower-note { opacity: 1; transform: translateY(0); animation: noteFloat 1.6s ease-in-out infinite; }
 .flower-item.playing .flower-icon { animation: flowerSway 2.6s ease-in-out infinite; }
 .flower-item.playing .flower-name { color: var(--accent); }
+/* 从五季星愿选中的那束花：金色描边 + 呼吸光 */
+.flower-item.selected { border-color: rgba(var(--accent-rgb), 0.6); background: rgba(var(--accent-rgb), 0.1); box-shadow: 0 0 18px rgba(var(--accent-rgb), 0.25); }
+.flower-item.selected .flower-name { color: var(--accent); }
 @keyframes flowerSway {
   0%, 100% { transform: rotate(-5deg) scale(1.06); }
   50%      { transform: rotate(5deg) scale(1.06); }

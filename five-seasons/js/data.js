@@ -359,3 +359,19 @@ const MAP_LINKS = [
 
 /* 场景顺序（主线进度） */
 const CHAPTERS = ['prologue','zodiac','angel','snow','memory','seasons','miracle','wish'];
+
+/* ---------- 选一束花陪你走进圣诞树 · 十一朵花 ---------- */
+/* 与圣诞树 js/data.js 的 FLOWERS 一一对应（key 一致），用于第五季礼物「拆盒后选花」环节 */
+const FLOWER_CHOICES = [
+  { key:'lavender',     name:'薰衣草', icon:'🪻', meaning:'等待爱情、宁静相思', song:'遇见', artist:'孙燕姿' },
+  { key:'daisy',        name:'雏菊',   icon:'🌼', meaning:'藏在心底的爱、纯真暗恋', song:'小幸运', artist:'田馥甄' },
+  { key:'rose',         name:'白玫瑰', icon:'🤍', meaning:'纯洁天真、清冷矜贵', song:'白玫瑰', artist:'陈奕迅' },
+  { key:'sunflower',    name:'向日葵', icon:'🌻', meaning:'向阳而生、沉默陪伴', song:'陪你度过漫长岁月', artist:'陈奕迅' },
+  { key:'sakura',       name:'樱花',   icon:'🌸', meaning:'美好易逝、轻盈遗憾', song:'后来', artist:'刘若英' },
+  { key:'forgetme',     name:'勿忘我', icon:'💙', meaning:'永恒记忆、深情不忘', song:'My Heart Will Go On', artist:'Celine Dion' },
+  { key:'babysbreath',  name:'满天星', icon:'✨', meaning:'默默守护、甘做配角', song:'Right Here Waiting', artist:'Richard Marx' },
+  { key:'camellia',     name:'山茶',   icon:'🌺', meaning:'理想的爱、从容谦让', song:'慢慢喜欢你', artist:'莫文蔚' },
+  { key:'hyacinth',     name:'风信子', icon:'💜', meaning:'燃烧生命、重生信念', song:'隐形的翅膀', artist:'张韶涵' },
+  { key:'lilyofvalley', name:'铃兰',   icon:'🎐', meaning:'幸福归来、纯洁温柔', song:'小情歌', artist:'苏打绿' },
+  { key:'jasmine',      name:'茉莉',   icon:'🤍', meaning:'纯洁忠贞、莫离之情', song:'茉莉雨', artist:'林俊杰' }
+];

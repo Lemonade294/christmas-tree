@@ -811,6 +811,33 @@
     if (m) showGiftEnvelope(decodeShare(m[1]));
   });
 
+  /* ---------- 从五季星愿「选一束花」而来：直接进树 + 自动播放花语 ---------- */
+  function enterTreeWithFlower(key) {
+    const f = FLOWERS.find(x => x.key === key);
+    // 跳过开屏信封，直接让星光汇聚成树
+    const intro = $('#intro');
+    if (intro) intro.style.display = 'none';
+    tree.startAssemble();
+    tree.hasInteracted = false;
+    if (f) {
+      openOverlay('#flowerPanel');
+      // 高亮这束被选中带进来的花
+      $$('.flower-item').forEach(el => el.classList.toggle('selected', el.dataset.key === key));
+      // 尝试自动播放（可能被浏览器自动播放策略拦截）
+      FlowerMusic.play(f.key, f.file || '');
+      updateFlowerStates();
+      updateFlowerCard(f);
+      setTimeout(() => {
+        if (FlowerMusic.isPlaying(key)) {
+          toast(`♡ 这束「${f.name}」陪你一起走进来 —— ${f.meaning}`);
+        } else {
+          // 自动播放被拦截：引导用户点一下这朵花
+          toast(`♡ 点一下这朵「${f.name}」，让花语轻轻响起`);
+        }
+      }, 700);
+    }
+  }
+
   /* ---------- 开屏：打开信封 → 汇聚成树 ---------- */
   function bindIntro() {
     const intro = $('#intro');
@@ -866,9 +893,16 @@
   applyTimeAmbient();
   consoleEgg();
 
-  // 若有专属链接，走"锁住的信封"流程；否则走普通开屏
+  // 若有专属链接，走"锁住的信封"流程；若带 flower 参数（从五季星愿选花而来）直接进树播花语；否则走普通开屏
   const hasIncoming = checkIncomingLetter();
-  if (!hasIncoming) bindIntro();
+  const flowerParam = new URLSearchParams(location.search).get('flower');
+  if (hasIncoming) {
+    // 专属链接流程（已在 checkIncomingLetter 内处理）
+  } else if (flowerParam) {
+    enterTreeWithFlower(flowerParam);
+  } else {
+    bindIntro();
+  }
 
   // 每 10 分钟刷新一次时间光色
   setInterval(applyTimeAmbient, 10 * 60 * 1000);

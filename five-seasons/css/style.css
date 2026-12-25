@@ -652,3 +652,28 @@ body[data-season="miracle"] .nebula-veil { background: linear-gradient(180deg, r
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .05ms !important; }
 }
+
+/* ---------- 选一束花陪你走进圣诞树 ---------- */
+.flower-picker { width: min(720px, 94vw); text-align: center; padding: 8px 0 4px; }
+.fp-eyebrow { font-family: var(--latin); font-size: 12px; letter-spacing: 5px; color: var(--gold-dim); margin-bottom: 10px; }
+.fp-title { font-size: 24px; letter-spacing: 4px; color: var(--gold); margin-bottom: 8px; }
+.fp-sub { font-size: 13px; letter-spacing: 2px; color: var(--ink-soft); margin-bottom: 22px; }
+.fp-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+  max-height: 46vh; overflow-y: auto; padding: 4px 4px 8px;
+}
+.fp-item {
+  display: flex; flex-direction: column; align-items: center; gap: 5px;
+  padding: 16px 8px 13px; border-radius: 14px;
+  border: 1px solid var(--border); background: rgba(255,255,255,0.03);
+  color: var(--ink); cursor: pointer; text-align: center;
+  transition: all .3s var(--ease);
+}
+.fp-item:hover { border-color: rgba(232,201,155,0.55); background: rgba(232,201,155,0.08); transform: translateY(-2px); }
+.fp-item.selected { border-color: var(--gold); background: rgba(232,201,155,0.14); box-shadow: 0 0 22px rgba(232,201,155,0.28); }
+.fp-icon { font-size: 34px; line-height: 1; }
+.fp-name { font-size: 16px; letter-spacing: 2px; color: var(--gold); }
+.fp-meaning { font-size: 11px; letter-spacing: 1px; color: var(--ink-soft); line-height: 1.5; }
+.fp-song { font-size: 10px; letter-spacing: 1px; color: var(--ink-dim); }
+.fp-item.selected .fp-name { color: #fff; text-shadow: 0 0 12px rgba(232,201,155,0.85); }
+@media (max-width: 560px) { .fp-grid { grid-template-columns: repeat(2, 1fr); } }

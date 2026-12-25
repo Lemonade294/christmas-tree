@@ -755,16 +755,57 @@
     box.addEventListener('click', openGift);
     $('#openGift', el).addEventListener('click', openGift);
     function openGift() {
-      // 第五季的礼物 = 那棵圣诞树；点开后进入圣诞树
-      if (box.classList.contains('open')) { location.href = '../index.html?tree=1'; return; }
+      // 第五季的礼物 = 那棵圣诞树；点开后先选一束花，带着花语走进圣诞树
+      if (box.classList.contains('open')) { showFlowerPicker(); return; }
       box.classList.add('shake');
       Audio.sfx('chime');
       setTimeout(() => {
         box.classList.add('open');
         box.innerHTML = Art.giftBox(true);
         toast('✦ 第五季的礼物，是一棵圣诞树');
-        setTimeout(() => { location.href = '../index.html?tree=1'; }, reduceMotion ? 100 : 900);
+        setTimeout(showFlowerPicker, reduceMotion ? 100 : 900);
       }, reduceMotion ? 100 : 700);
+    }
+    function showFlowerPicker() {
+      Audio.sfx('open');
+      openModal(`
+        <div class="flower-picker">
+          <p class="fp-eyebrow">PICK A FLOWER · 挑一束花</p>
+          <h3 class="fp-title">选一束花，陪你走进圣诞树</h3>
+          <p class="fp-sub">每一朵花都藏着一首歌，会在你走进时，轻轻响起</p>
+          <div class="fp-grid">
+            ${FLOWER_CHOICES.map(f => `
+              <button class="fp-item" data-key="${f.key}">
+                <span class="fp-icon">${f.icon}</span>
+                <span class="fp-name">${f.name}</span>
+                <span class="fp-meaning">${f.meaning}</span>
+                <span class="fp-song">♪ 《${f.song}》 · ${f.artist}</span>
+              </button>`).join('')}
+          </div>
+          <div class="btn-row" style="margin-top:18px">
+            <button class="btn btn-primary" id="fpGo" disabled>带上一束花走进 <span>✦</span></button>
+          </div>
+        </div>`);
+      let chosen = null;
+      $$('.fp-item').forEach(btn => {
+        btn.addEventListener('click', () => {
+          $$('.fp-item').forEach(b => b.classList.remove('selected'));
+          btn.classList.add('selected');
+          chosen = btn.dataset.key;
+          const f = FLOWER_CHOICES.find(x => x.key === chosen);
+          const go = $('#fpGo');
+          if (go && f) {
+            go.disabled = false;
+            go.innerHTML = `带着「${f.name}」走进 <span>✦</span>`;
+          }
+          Audio.sfx('chime');
+        });
+      });
+      $('#fpGo').addEventListener('click', () => {
+        if (!chosen) return;
+        Audio.sfx('wish');
+        location.href = `../index.html?tree=1&flower=${chosen}`;
+      });
     }
     $('#drawLetter', el).addEventListener('click', () => {
       let i = Math.floor(Math.random() * LETTERS.length);

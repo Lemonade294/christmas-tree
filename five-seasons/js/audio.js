@@ -1,32 +1,81 @@
 /* ============================================================
-   场景化背景音乐与音效 · Web Audio 程序化合成
-   遵守自动播放限制：由用户主动开启；场景切换淡入淡出
-   提供播放/暂停、静音、音量控制；无外部音频依赖
+   场景化背景音乐与音效
+   BGM：真实歌曲（HTMLAudioElement 循环播放 + 淡入淡出）
+   音效：Web Audio 程序化合成（chime/mark/tick/snow/wish/open）
+   遵守自动播放限制：由用户主动开启
    ============================================================ */
 
 (function (global) {
   'use strict';
 
   let ctx = null, master = null, delay = null, fb = null, wet = null;
-  let sceneTimer = null, sceneStep = 0, curScene = null;
   let enabled = false, muted = false, volume = 0.55;
+  let curScene = null;
 
-  // 各场景的音乐性格（音阶 / 速度 / 音色 / 混响）
-  const SCENES = {
-    prologue: { bpm: 48, notes:[220,261.63,329.63,392,440], wave:'sine', dur:6, gain:0.06, send:0.6 },
-    zodiac:   { bpm: 60, notes:[261.63,329.63,392,493.88,523.25], wave:'triangle', dur:1.8, gain:0.05, send:0.4 },
-    angel:    { bpm: 56, notes:[293.66,349.23,440,523.25,587.33], wave:'sine', dur:2.4, gain:0.055, send:0.5 },
-    snow:     { bpm: 44, notes:[329.63,392,440,587.33], wave:'sine', dur:3.2, gain:0.045, send:0.7 },
-    memory:   { bpm: 62, notes:[261.63,329.63,392,440,523.25], wave:'triangle', dur:2.0, gain:0.055, send:0.45 },
-    spring:   { bpm: 68, notes:[293.66,369.99,440,554.37,587.33], wave:'triangle', dur:1.4, gain:0.06, send:0.4 },
-    summer:   { bpm: 76, notes:[261.63,329.63,392,523.25,659.25], wave:'sine', dur:1.1, gain:0.06, send:0.35 },
-    autumn:   { bpm: 60, notes:[220,261.63,329.63,392,440], wave:'triangle', dur:1.8, gain:0.06, send:0.42 },
-    winter:   { bpm: 48, notes:[293.66,349.23,440,523.25,698.46], wave:'sine', dur:2.8, gain:0.05, send:0.65 },
-    miracle:  { bpm: 72, notes:[261.63,329.63,392,523.25,659.25,783.99], wave:'triangle', dur:1.3, gain:0.065, send:0.5 },
-    wish:     { bpm: 52, notes:[220,277.18,329.63,440,554.37], wave:'sine', dur:3.0, gain:0.05, send:0.7 },
-    easter:   { bpm: 46, notes:[261.63,329.63,392,523.25], wave:'sine', dur:3.4, gain:0.045, send:0.6 }
+  /* ---------- BGM：真实歌曲（按场景映射到 audio/*.mp3） ---------- */
+  const TRACKS = {
+    prologue:  'audio/prologue.mp3',     // 李健 · 贝加尔湖畔
+    zodiac:    'audio/zodiac.mp3',       // 单依纯 · 星·Sailing
+    angel:     'audio/angel.mp3',        // 卢广仲 · 几分之几
+    snow:      'audio/snow.mp3',         // By2 · 我知道
+    memory:    'audio/memory.mp3',       // 房东的猫 · 云烟成雨
+    spring:    'audio/spring.mp3',       // 周杰伦 · 红尘客栈
+    summer:    'audio/summer.mp3',       // 张惠妹 · 听海
+    autumn:    'audio/autumn.mp3',       // 马也_Crabbit · 海屿你
+    winter:    'audio/winter.mp3',       // 阿YueYue · 冬眠·2023
+    miracle:   'audio/miracle.mp3',      // Einaudi · Experience
+    wish:      'audio/wish.mp3',         // 薛之谦 · 演员
+    easter:    'audio/easter.mp3',       // 海洋Bo · 普通人生
+    starletter:'audio/starletter.mp3'    // 小霞&海洋Bo · 向云端
   };
 
+  let bgm = null;
+  let bgmFadeTimer = null;
+  let curTrack = null;
+
+  function applyBgmVolume() {
+    if (!bgm) return;
+    const target = enabled && !muted ? volume : 0;
+    bgm.volume = Math.max(0, Math.min(1, target));
+  }
+
+  function fadeOutBgm(done) {
+    if (!bgm) { if (done) done(); return; }
+    const startVol = bgm.volume;
+    const t0 = performance.now();
+    clearInterval(bgmFadeTimer);
+    bgmFadeTimer = setInterval(() => {
+      const p = Math.min(1, (performance.now() - t0) / 600);
+      bgm.volume = Math.max(0, startVol * (1 - p));
+      if (p >= 1) {
+        clearInterval(bgmFadeTimer);
+        bgm.pause();
+        if (done) done();
+      }
+    }, 30);
+  }
+
+  function playTrack(file) {
+    if (!bgm) {
+      bgm = new Audio();
+      bgm.loop = true;
+      bgm.preload = 'auto';
+    }
+    clearInterval(bgmFadeTimer);
+    bgm.src = file;
+    bgm.volume = 0;
+    const p = bgm.play();
+    if (p && p.catch) p.catch(() => {});
+    const t0 = performance.now();
+    bgmFadeTimer = setInterval(() => {
+      const v = Math.min(1, (performance.now() - t0) / 1200);
+      applyBgmVolume();
+      if (v >= 1) clearInterval(bgmFadeTimer);
+    }, 30);
+    curTrack = file;
+  }
+
+  /* ---------- 音效：Web Audio 合成 ---------- */
   function init() {
     if (ctx) return;
     const AC = window.AudioContext || window.webkitAudioContext;
@@ -55,60 +104,44 @@
     o.start(when); o.stop(when + dur + 0.05);
   }
 
-  function tick(scene) {
-    if (!ctx || !enabled || muted) return;
-    const t = ctx.currentTime + 0.05;
-    const cfg = SCENES[scene] || SCENES.prologue;
-    const f = cfg.notes[Math.floor(Math.random() * cfg.notes.length)];
-    const mul = Math.random() < 0.3 ? 2 : 1;
-    tone(f * mul, t, cfg.dur, cfg.gain, cfg.wave, cfg.send);
-    if (Math.random() < 0.35) {
-      tone(cfg.notes[0] / 2, t, cfg.dur * 1.3, cfg.gain * 0.7, 'sine', 0.2);
-    }
-  }
-
-  function applyVolume() {
+  function applyMaster() {
     if (!master || !ctx) return;
-    const target = enabled && !muted ? Math.max(0.0001, volume) : 0.0001;
+    const target = enabled && !muted ? Math.max(0.0001, volume * 0.8) : 0.0001;
     master.gain.cancelScheduledValues(ctx.currentTime);
-    master.gain.setTargetAtTime(target, ctx.currentTime, 0.6);
+    master.gain.setTargetAtTime(target, ctx.currentTime, 0.3);
   }
 
   const Audio = {
     start(scene) {
       init();
-      if (!ctx) return false;
-      if (ctx.state === 'suspended') ctx.resume();
       enabled = true;
       muted = false;
-      applyVolume();
+      applyMaster();
       Audio.scene(scene || curScene || 'prologue');
       return true;
     },
     scene(name) {
       curScene = name;
-      if (sceneTimer) clearInterval(sceneTimer);
-      sceneStep = 0;
+      const file = TRACKS[name] || TRACKS.prologue;
       if (!enabled) return;
-      const cfg = SCENES[name] || SCENES.prologue;
-      tick(name);
-      sceneTimer = setInterval(() => tick(name), (60 / cfg.bpm) * 1000 * 2);
+      if (curTrack === file && bgm && !bgm.paused) return; // 同一首不重播
+      fadeOutBgm(() => playTrack(file));
     },
     pause() {
       enabled = false;
-      if (sceneTimer) clearInterval(sceneTimer);
-      sceneTimer = null;
-      applyVolume();
+      clearInterval(bgmFadeTimer);
+      if (bgm) bgm.pause();
+      applyMaster();
     },
     toggle() {
       if (enabled) Audio.pause();
       else Audio.start(curScene || 'prologue');
       return enabled;
     },
-    setMuted(m) { muted = m; applyVolume(); },
+    setMuted(m) { muted = m; applyBgmVolume(); applyMaster(); },
     isMuted: () => muted,
     isEnabled: () => enabled,
-    setVolume(v) { volume = Math.max(0, Math.min(1, v)); applyVolume(); },
+    setVolume(v) { volume = Math.max(0, Math.min(1, v)); applyBgmVolume(); applyMaster(); },
     getVolume: () => volume,
     currentScene: () => curScene,
 

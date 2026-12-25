@@ -294,10 +294,10 @@ body[data-season="miracle"] .nebula-veil { background: linear-gradient(180deg, r
   display: flex; align-items: center;
   mask-image: linear-gradient(90deg, transparent, #000 12%, #000 88%, transparent);
 }
-.memory-strip { display: flex; gap: 60px; white-space: nowrap; padding-left: 100%; animation: marquee 12s linear forwards; }
-.memory-strip.slow { animation-duration: 20s; }
-@keyframes marquee { to { transform: translateX(-100%); } }
-.memory-word { font-family: var(--latin); font-size: 30px; letter-spacing: 3px; color: var(--gold); opacity: .85; }
+.memory-strip { display: flex; white-space: nowrap; animation: marquee 36s linear infinite; }
+@keyframes marquee { from { transform: translateX(0); } to { transform: translateX(-50%); } }
+.memory-word { margin-right: 60px; font-family: var(--latin); font-size: 30px; letter-spacing: 3px; color: var(--gold); opacity: .85; }
+@media (prefers-reduced-motion: reduce) { .memory-strip { animation: none; } }
 .memory-word small { display: block; font-size: 11px; font-family: var(--serif); color: var(--ink-dim); letter-spacing: 2px; margin-top: 6px; }
 .memory-final { font-size: 20px; letter-spacing: 5px; color: var(--ink); opacity: 0; transition: opacity 1.4s ease; margin-top: 22px; min-height: 32px; }
 .memory-final.show { opacity: 1; }

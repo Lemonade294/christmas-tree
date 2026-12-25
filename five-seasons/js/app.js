@@ -459,13 +459,13 @@
         ? raw.split(/[\s,，、;；]+/).filter(Boolean).slice(0, 14).map(w => [w, '你写下的'])
         : MEMORY_WORDS;
       const strip = $('#memoryStrip', el);
-      strip.classList.remove('slow');
-      strip.innerHTML = words.map(([w, sub]) => `<span class="memory-word">${escapeHtml(w)}<small>${sub}</small></span>`).join('');
+      const items = words.map(([w, sub]) => `<span class="memory-word">${escapeHtml(w)}<small>${sub}</small></span>`).join('');
+      // 渲染两份相同内容，配合 translateX(-50%) 实现无缝循环播放
+      strip.innerHTML = items + items;
       // 重启动画
       void strip.offsetWidth;
       Audio.sfx('chime');
       setTimeout(() => {
-        strip.classList.add('slow');
         $('#memoryFinal', el).textContent = '这一年，谢谢你走到这里。';
         $('#memoryFinal', el).classList.add('show');
         const after = $('#memoryAfter', el);

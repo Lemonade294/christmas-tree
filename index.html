@@ -7,8 +7,9 @@
 <title>冬日来信 · 一棵会旋转的圣诞树</title>
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='0.9em' font-size='90'>🎄</text></svg>">
 <script>
-  // 主入口是「五季星愿」；只有从五季星愿"走进圣诞树"跳来（带 ?tree 或 #tree）才显示圣诞树
-  if (location.search.indexOf('tree') === -1 && location.hash.indexOf('tree') === -1) {
+  // 主入口是「五季星愿」；只有从五季星愿"走进圣诞树"跳来（带 ?tree 或 #tree）、
+  // 或收到树洞专属链接（#letter）时，才显示圣诞树页面（专属信封收信环节）
+  if (location.search.indexOf('tree') === -1 && location.hash.indexOf('tree') === -1 && location.hash.indexOf('letter') === -1) {
     location.replace('five-seasons/index.html');
   }
 </script>
@@ -63,7 +64,7 @@
         <div class="ge-drink-stage" id="geDrinkStage"></div>
         <div class="ge-letter-sign">—— 来自银河系的另一端</div>
       </div>
-      <button class="intro-open ge-continue" id="geContinue">收好这封信 · 去看看那棵树 <span>✦</span></button>
+      <button class="intro-open ge-continue" id="geContinue">开始这段旅程 <span>✦</span></button>
     </div>
   </div>
 

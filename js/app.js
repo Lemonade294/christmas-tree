@@ -785,17 +785,15 @@
         ge.classList.add('opening');
         setTimeout(revealLetter, 900); // 信纸升起后再开始写字
       });
-      // 第二次点击：收好信 → 才点亮树
+      // 第二次点击：收好信 → 开始这段旅程，跳转到五季星愿封面
       $('#geContinue').addEventListener('click', () => {
         clearInterval(giftTypeTimer);
         if (globalThis.SFX) SFX.wish();
-        tree.startAssemble();
         ge.classList.add('leaving');
         setTimeout(() => {
-          ge.classList.remove('show', 'opening');
-          tree.hasInteracted = true;
-          toast('✦ ' + name + '，这封信与这棵树，都是给你的');
-        }, 1000);
+          // 带着这封信的温柔，走进五季星愿
+          location.href = 'five-seasons/index.html';
+        }, 900);
       });
     }
     return true;

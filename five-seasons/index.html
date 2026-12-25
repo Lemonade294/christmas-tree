@@ -75,19 +75,19 @@
 
   <!-- 圣诞树彩蛋（全屏遮罩） -->
   <section id="easterOverlay" class="easter-overlay" aria-hidden="true">
-    <canvas id="easterTree" aria-hidden="true"></canvas>
-    <div class="easter-vignette" aria-hidden="true"></div>
-    <div class="easter-stage">
-      <div class="easter-tree-wrap">
-        <img class="easter-tree-img" src="assets/easter-tree-cutout.png" alt="一棵点着暖金色灯串的圣诞树" />
-        <div class="easter-tree-breathe" aria-hidden="true"></div>
-      </div>
-      <div class="easter-letter" id="easterLetter">
-        <div class="easter-lines" id="easterLines"></div>
-        <button class="easter-final-star" id="easterFinalStar" aria-label="点击这颗星星" hidden>✦</button>
-        <p class="easter-final-text" id="easterFinalText" hidden></p>
-        <button class="easter-back" id="easterBack" hidden>带着温柔回去</button>
-      </div>
+    <!-- 上半：独立画面区（圣诞树 + 星空一体场景） -->
+    <div class="easter-visual" id="easterVisual">
+      <img class="easter-scene-img" src="assets/easter-scene.png" alt="雪夜星空下点着暖金色灯串的圣诞树" />
+      <div class="easter-tree-breathe" aria-hidden="true"></div>
+      <canvas id="easterTree" aria-hidden="true"></canvas>
+      <div class="easter-scene-fade" aria-hidden="true"></div>
+    </div>
+    <!-- 下半：独立实底文字区，与画面物理分开，绝不重叠 -->
+    <div class="easter-letter" id="easterLetter">
+      <div class="easter-lines" id="easterLines"></div>
+      <button class="easter-final-star" id="easterFinalStar" aria-label="点击这颗星星" hidden>✦</button>
+      <p class="easter-final-text" id="easterFinalText" hidden></p>
+      <button class="easter-back" id="easterBack" hidden>带着温柔回去</button>
     </div>
   </section>
 

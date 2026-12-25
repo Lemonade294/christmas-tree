@@ -1078,48 +1078,28 @@
     linesBox.innerHTML = '';
     easterTimers.forEach(clearTimeout); easterTimers = [];
 
-    // 电影级午夜蓝星空画布：星云 / 自然星点 / 星尘 / 慢雪 / 偶发流星
+    // 画面区叠加画布：仅慢雪 + 偶发流星（星空/银河已由写实场景图呈现，不再重复绘制星点）
+    const visual = $('#easterVisual');
     const cv = $('#easterTree');
     const ctx = cv.getContext('2d');
     const dpr = Math.min(devicePixelRatio || 1, 2);
     let w, h, t = 0, active = true, lastT = 0;
-    function rz() { w = innerWidth; h = innerHeight; cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr,0,0,dpr,0,0); }
-    rz();
-    // 星云团（极淡、缓慢漂移）
-    const clouds = [
-      { x: 0.22, y: 0.26, r: 0.42, c: '74,88,168', s: 0.00004 },
-      { x: 0.80, y: 0.34, r: 0.38, c: '96,74,152', s: 0.00003 },
-      { x: 0.55, y: 0.78, r: 0.46, c: '48,72,138', s: 0.000025 }
-    ];
-    // 自然星点：亮度/大小/色温各异，仅少数缓慢呼吸，避免满屏闪烁
-    const stars = [];
-    const starCount = Math.min(220, Math.floor(w * h / 5200));
-    const pal = ['238,240,255', '214,226,255', '255,240,222', '206,216,248'];
-    for (let i = 0; i < starCount; i++) {
-      const big = Math.random() < 0.08;
-      stars.push({
-        x: Math.random(), y: Math.random() * 0.86,
-        r: big ? 1.1 + Math.random() * 0.9 : 0.35 + Math.random() * 0.65,
-        a: big ? 0.5 + Math.random() * 0.35 : 0.14 + Math.random() * 0.38,
-        twinkle: Math.random() < 0.18,          // 只有少量星呼吸
-        ph: Math.random() * 6.28, sp: 0.008 + Math.random() * 0.012,
-        c: pal[(Math.random() * pal.length) | 0]
-      });
+    function rz() {
+      w = visual.clientWidth; h = visual.clientHeight;
+      cv.width = w * dpr; cv.height = h * dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
     }
-    // 极细星尘
-    const dust = [];
-    for (let i = 0; i < 55; i++) dust.push({ x: Math.random(), y: Math.random(), r: 0.25 + Math.random() * 0.4, a: 0.06 + Math.random() * 0.12, ph: Math.random() * 6.28 });
-    // 缓慢飘落的雪花（受轻微风力）
+    rz();
+    // 缓慢飘落的雪花（受轻微风力，克制少量）
     const flakes = [];
-    const flakeCount = Math.min(46, Math.floor(w / 28));
+    const flakeCount = Math.min(38, Math.floor(w / 30));
     for (let i = 0; i < flakeCount; i++) flakes.push({
       x: Math.random(), y: Math.random(),
-      r: 0.9 + Math.random() * 1.8,
-      vy: 0.00018 + Math.random() * 0.00024,
-      sway: Math.random() * 6.28, swAmp: 0.006 + Math.random() * 0.01,
-      a: 0.22 + Math.random() * 0.4
+      r: 0.8 + Math.random() * 1.5,
+      vy: 0.00016 + Math.random() * 0.0002,
+      sway: Math.random() * 6.28, swAmp: 0.005 + Math.random() * 0.009,
+      a: 0.18 + Math.random() * 0.32
     });
-    let meteor = null, nextMeteor = 480;
+    let meteor = null, nextMeteor = 520;
     function draw() {
       if (!active) return;
       const now = performance.now();
@@ -1129,53 +1109,25 @@
       lastT = now; t += dt;
       ctx.clearRect(0, 0, w, h);
 
-      // 1) 缓慢漂移的星云
-      clouds.forEach(cl => {
-        const cx = (cl.x + Math.sin(t * cl.s * 60) * 0.03) * w;
-        const cy = cl.y * h, R = cl.r * Math.max(w, h);
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, R);
-        g.addColorStop(0, `rgba(${cl.c},0.16)`);
-        g.addColorStop(0.5, `rgba(${cl.c},0.05)`);
-        g.addColorStop(1, `rgba(${cl.c},0)`);
-        ctx.fillStyle = g; ctx.beginPath(); ctx.arc(cx, cy, R, 0, 6.283); ctx.fill();
-      });
-
-      // 2) 自然星点（多数恒定，少数缓慢呼吸）
-      for (const s of stars) {
-        const a = s.a * (s.twinkle ? 0.65 + 0.35 * Math.sin(t * s.sp + s.ph) : 1);
-        ctx.fillStyle = `rgba(${s.c},${a})`;
-        ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r, 0, 6.283); ctx.fill();
-        if (s.r > 1.3) {
-          ctx.fillStyle = `rgba(${s.c},${a * 0.12})`;
-          ctx.beginPath(); ctx.arc(s.x * w, s.y * h, s.r * 3.2, 0, 6.283); ctx.fill();
-        }
-      }
-
-      // 3) 星尘
-      for (const d of dust) {
-        ctx.fillStyle = `rgba(220,230,255,${d.a * (0.7 + 0.3 * Math.sin(t * 0.01 + d.ph))})`;
-        ctx.beginPath(); ctx.arc(d.x * w, d.y * h, d.r, 0, 6.283); ctx.fill();
-      }
-
-      // 4) 偶发流星（细而有节制）
+      // 偶发流星（细而有节制，只在画面上半部）
       if (!meteor && t > nextMeteor) {
-        meteor = { x: (0.15 + Math.random() * 0.6) * w, y: (0.05 + Math.random() * 0.18) * h, life: 0, ang: Math.PI * (0.72 + Math.random() * 0.12), len: 70 + Math.random() * 60 };
+        meteor = { x: (0.15 + Math.random() * 0.6) * w, y: (0.04 + Math.random() * 0.16) * h, life: 0, ang: Math.PI * (0.72 + Math.random() * 0.12), len: 60 + Math.random() * 50 };
       }
       if (meteor) {
         meteor.life += dt;
-        const p = meteor.life / 46;
+        const p = meteor.life / 44;
         const mx = meteor.x - Math.cos(meteor.ang) * meteor.len * p * 2.2;
         const my = meteor.y - Math.sin(meteor.ang) * meteor.len * p * 2.2;
         const fade = Math.sin(Math.min(1, p) * Math.PI);
         const g = ctx.createLinearGradient(mx, my, mx + Math.cos(meteor.ang) * meteor.len, my + Math.sin(meteor.ang) * meteor.len);
-        g.addColorStop(0, `rgba(255,250,235,${0.55 * fade})`);
+        g.addColorStop(0, `rgba(255,250,235,${0.5 * fade})`);
         g.addColorStop(1, 'rgba(255,250,235,0)');
-        ctx.strokeStyle = g; ctx.lineWidth = 1.2; ctx.lineCap = 'round';
+        ctx.strokeStyle = g; ctx.lineWidth = 1.1; ctx.lineCap = 'round';
         ctx.beginPath(); ctx.moveTo(mx, my); ctx.lineTo(mx + Math.cos(meteor.ang) * meteor.len, my + Math.sin(meteor.ang) * meteor.len); ctx.stroke();
-        if (p >= 1) { meteor = null; nextMeteor = t + 420 + Math.random() * 460; }
+        if (p >= 1) { meteor = null; nextMeteor = t + 460 + Math.random() * 480; }
       }
 
-      // 5) 慢雪（受风力左右轻摆）
+      // 慢雪（受风力左右轻摆）
       for (const f of flakes) {
         f.y += f.vy * dt;
         if (f.y > 1.03) { f.y = -0.03; f.x = Math.random(); }
@@ -1205,7 +1157,7 @@
 
     $('#easterFinalStar').onclick = () => {
       Audio.sfx('wish');
-      const wrap = $('.easter-tree-wrap');
+      const wrap = $('#easterVisual');
       if (wrap) { wrap.classList.remove('wish'); void wrap.offsetWidth; wrap.classList.add('wish'); }
       $('#easterFinalStar').hidden = true;
       const ft = $('#easterFinalText');
